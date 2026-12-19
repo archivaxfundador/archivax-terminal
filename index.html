@@ -3,102 +3,153 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ARCHIVIAX - Acceso a Archivos Clasificados</title>
+<title>ARCHIVIAX - Subí tu video sin que te lo bajen</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:monospace}
-  body{background:#050805;color:#00ff66;overflow-x:hidden}
-  header{padding:18px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #00ff6644;position:sticky;top:0;background:#050805;z-index:10}
-  .logo{font-size:24px;font-weight:900;letter-spacing:3px}
-  .logo span{color:#fff}
-  nav a{color:#00ff66;text-decoration:none;font-size:13px;margin-left:12px}
-  .hero{padding:50px 18px 30px;text-align:center}
-  .hero small{color:#fff;letter-spacing:2px}
-  .hero h1{font-size:38px;line-height:1;margin:14px 0;text-shadow:0 0 20px #00ff66}
-  .hero p{color:#b8ffc9;max-width:600px;margin:0 auto;line-height:1.5}
-  .btn{display:inline-block;margin-top:20px;background:#00ff66;color:#000;padding:14px 26px;font-weight:900;text-decoration:none;border-radius:6px}
-  .btn2{display:inline-block;margin-top:20px;border:1px solid #00ff66;color:#00ff66;padding:14px 26px;font-weight:900;text-decoration:none;border-radius:6px;margin-left:8px}
-  .wrap{max-width:900px;margin:0 auto;padding:10px 16px 60px}
-  .card{border:1px solid #00ff6633;background:#0a120a;padding:20px;border-radius:12px;margin-top:18px}
-  .card h2{font-size:22px;margin-bottom:8px}
-  .card p{color:#d6ffe0;line-height:1.6;font-size:15px}
-  .tag{display:inline-block;background:#00ff6622;border:1px solid #00ff66;padding:4px 10px;border-radius:20px;font-size:12px;margin:8px 6px 0 0}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-  .mini{background:#050805;border:1px solid #222;padding:14px;border-radius:10px}
-  .mini b{color:#fff}
-  .mini p{font-size:13px;margin-top:6px}
-  .donar{background:#00ff66;color:#000;text-align:center}
-  .donar p{color:#022a0e}
-  .donar .btn{background:#000;color:#00ff66}
-  footer{text-align:center;padding:20px;font-size:12px;color:#888;border-top:1px solid #222}
-  footer a{color:#00ff66}
-  @media(max-width:600px){.grid{grid-template-columns:1fr}.hero h1{font-size:30px}.btn2{margin-left:0}}
+body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;padding:0}
+.top{text-align:center;padding:20px 15px 10px;border-bottom:1px solid #222}
+.logo{font-size:32px;font-weight:900;letter-spacing:5px;color:#00ff41}
+.sub{color:#aaa;font-size:13px;margin-top:5px}
+.slogan{background:#111;border:1px solid #00ff41;border-radius:12px;margin:15px;padding:14px;text-align:center;font-size:14px;line-height:1.5}
+.btn-sub{display:block;margin:15px;background:#ff0000;color:#fff;text-align:center;padding:16px;border-radius:12px;font-weight:900;font-size:18px;text-decoration:none}
+.search{margin:0 15px 15px}
+.search input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;box-sizing:border-box}
+.card{background:#111;border:1px solid #222;border-radius:14px;margin:0 15px 18px;overflow:hidden}
+.card-top{padding:12px}
+.card-top b{font-size:15px}
+.card-top span{color:#888;font-size:12px;display:block}
+.video-box{background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+.video-box iframe{width:100%;height:100%;border:0}
+.play-btn{background:#00ff41;color:#000;border:0;padding:14px 22px;border-radius:10px;font-weight:900;font-size:16px;cursor:pointer}
+.reactions{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
+.reactions button{background:#222;color:#fff;border:1px solid #333;border-radius:20px;padding:7px 10px;font-size:12px;cursor:pointer}
+.reactions button.active{background:#00ff41;color:#000;font-weight:700}
+.actions{display:flex;justify-content:space-between;padding:0 12px 12px}
+.report{background:transparent;border:1px solid #555;color:#aaa;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+.form{background:#111;border:1px solid #00ff41;border-radius:14px;margin:15px;padding:15px;display:none}
+.form h3{margin:0 0 10px;color:#00ff41}
+.form input,.form textarea{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #333;background:#000;color:#fff;box-sizing:border-box}
+.form button{width:100%;padding:14px;border-radius:10px;border:0;background:#00ff41;color:#000;font-weight:900;margin-top:8px;cursor:pointer}
+.form button:disabled{background:#333;color:#888}
+.check{font-size:12px;color:#ccc;margin-top:8px}
+.check a{color:#00ff41}
+.dona{background:#111;border:1px solid #ffcc00;border-radius:12px;margin:15px;padding:14px;text-align:center}
+.dona b{color:#ffcc00}
+.bar{background:#333;height:12px;border-radius:20px;margin:10px 0;overflow:hidden}
+.bar div{background:#00ff41;height:100%;width:75%}
+.footer{text-align:center;color:#888;font-size:12px;padding:20px}
+.footer a{color:#00ff41;margin:0 8px}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">ARCHIVIAX<span>.com.ar</span></div>
-  <nav>
-    <a href="#archivos">Archivos</a>
-    <a href="#juegos">Juegos</a>
-    <a href="#cine">Cine</a>
-    <a href="#donar">Donar</a>
-  </nav>
-</header>
-
-<section class="hero">
-  <small>> ACCESO AUTORIZADO // TERMINAL 001</small>
-  <h1>ARCHIVOS<br>CLASIFICADOS</h1>
-  <p>ARCHIVIAX vuelve de 0. Archivos, misterios, juegos y cine. Sin humo, sin archivos truchos. Solo lo que se puede mostrar.</p>
-  <a class="btn" href="#archivos">VER ARCHIVOS</a>
-  <a class="btn2" href="#donar">APOYAR PROYECTO</a>
-  <p style="margin-top:14px;font-size:12px">> escribiendo... █</p>
-</section>
-
-<div class="wrap">
-
-  <div class="card" id="archivos">
-    <h2>📁 01 / ARCHIVOS</h2>
-    <p>Expedientes, misterios, Tartaria, teorías y documentos que no vas a encontrar en otro lado. Cada semana se libera un archivo nuevo.</p>
-    <span class="tag">TARTARIA</span><span class="tag">MISTERIOS</span><span class="tag">EXPEDIENTES</span>
-    <div class="grid">
-      <div class="mini"><b>ARCHIVO 001</b><p>Próximamente: El archivo que inició todo.</p></div>
-      <div class="mini"><b>ARCHIVO 002</b><p>Próximamente: En preparación.</p></div>
-    </div>
-  </div>
-
-  <div class="card" id="juegos">
-    <h2>🎮 02 / JUEGOS</h2>
-    <p>Juegos online y descargables legales. Indie, gratuitos y de navegador. Sin virus, sin links raros.</p>
-    <div class="grid">
-      <div class="mini"><b>JUEGO DE NAVEGADOR</b><p>Jugá directo desde la web, sin descargar nada.</p></div>
-      <div class="mini"><b>INDIE / GRATIS</b><p>Selección de juegos libres para descargar legal.</p></div>
-    </div>
-  </div>
-
-  <div class="card" id="cine">
-    <h2>🎬 03 / CINE Y SERIES</h2>
-    <p>Catálogo ARCHIVIAX. Fichas, sinopsis, trailers y dónde ver cada título de forma legal. Sin descargas ilegales.</p>
-    <div class="grid">
-      <div class="mini"><b>TOP 10 ARCHIVIAX</b><p>Películas que parecen prohibidas, pero no lo son.</p></div>
-      <div class="mini"><b>SERIES DESAPARECIDAS</b><p>Series que desaparecieron de internet y por qué.</p></div>
-    </div>
-  </div>
-
-  <div class="card donar" id="donar">
-    <h2>☕ APOYÁ ARCHIVIAX</h2>
-    <p>ARCHIVIAX se mantiene con donaciones. Si querés que siga online y sigamos liberando archivos, ayudás acá.</p>
-    <p style="margin-top:12px"><b>Meta del mes para hosting:</b></p>
-    <a class="btn" href="https://cafecito.app/tu-usuario" target="_blank">DONAR CON CAFECITO</a>
-    <p style="margin-top:12px;font-size:12px">Después cambiá ese link por tu link real de Cafecito o Mercado Pago.</p>
-  </div>
-
+<div class="top">
+<div class="logo">ARCHIVIAX</div>
+<div class="sub">ARCHIVIAX.COM.AR - Acá podés ser vos. Sin filtro.</div>
 </div>
 
-<footer>
-  © 2026 ARCHIVIAX - Todos los derechos reservados<br>
-  <a href="privacidad.html">Privacidad</a> | <a href="terminos-y-condiciones.html">Términos</a>
-</footer>
+<div class="slogan">
+<b>¿YouTube te bajó tu video por putear o porque sonaba música de fondo?</b><br>
+Subilo acá. Acá no te lo bajamos.
+</div>
 
+<a class="btn-sub" href="#" onclick="document.getElementById('subir').style.display='block';window.scrollTo(0,300);return false;">🔴 SUBIR VIDEO</a>
+
+<div class="search"><input id="buscador" placeholder="🔍 Buscar video..." oninput="buscar()"></div>
+
+<!-- FORM SUBIR -->
+<div class="form" id="subir">
+<h3>SUBÍ TU VIDEO</h3>
+<input id="titulo" placeholder="Título del video - Ej: Mi abuela se cayó en el asado jajaja">
+<textarea id="desc" placeholder="¿Qué querés contar? (opcional)"></textarea>
+<input id="apodo" placeholder="Tu apodo - Si no ponés nada queda Anónimo">
+<input id="drive" placeholder="Pegá tu link de Drive - Ej: https://drive.google.com/file/d/.../view">
+<input id="wsp" placeholder="¿Vendés algo? Tu WhatsApp (opcional)">
+<label class="check"><input type="checkbox" id="acepto"> Leí y acepto los <a href="/terminos-y-condiciones.html">Términos y Condiciones</a> y soy responsable de lo que subo.</label>
+<button id="btnPub" onclick="publicar()" disabled>✅ PUBLICAR VIDEO</button>
+<p style="font-size:11px;color:#888;">Acá podés putear, gritar, asustarte. Acá no te bajamos el video porque sonaba música de fondo en tu casa.</p>
+</div>
+
+<div id="lista"></div>
+
+<div class="dona">
+<b>❤️ AYUDANOS A MANTENER ARCHIVIAX SIN PUBLICIDAD</b>
+<p style="font-size:13px;">Si te gusta la página, doná lo que quieras. Sin tu ayuda, tenemos que poner publicidad.</p>
+<p style="font-size:13px;">Alias: <b>archiviax.mp</b><br>PayPal: <b>paypal.me/archiviax</b></p>
+<p style="font-size:12px;">Este mes juntamos: $45.000 de $60.000 para pagar el servidor</p>
+<div class="bar"><div></div></div>
+<p style="font-size:11px;color:#aaa;">Somos transparentes. Esta plata es solo para pagar el dominio y el espacio de los videos.</p>
+</div>
+
+<div class="footer">
+<a href="/terminos-y-condiciones.html">Términos y Condiciones</a> | <a href="/privacidad.html">Privacidad</a>
+<p>Copyright ARCHIVIAX.COM.AR 2026 - Todos los derechos reservados</p>
+</div>
+
+<script>
+let videos = JSON.parse(localStorage.getItem('archiviax-videos')||'[]');
+if(videos.length===0){
+videos=[
+{titulo:"Ejemplo: Mi primer video en ARCHIVIAX",apodo:"Leo - Fundador",desc:"Este es un ejemplo. Tu video va a quedar así. Se ve adentro, sin irse a otra página.",drive:""},
+];
+}
+document.getElementById('acepto').onchange=function(){document.getElementById('btnPub').disabled=!this.checked;};
+
+function drivePreview(link){
+if(!link) return "";
+let id="";
+let m=link.match(/\/d\/([^\/]+)/);
+if(m) id=m[1];
+if(!id) return "";
+return "https://drive.google.com/file/d/"+id+"/preview";
+}
+function render(){
+let lista=document.getElementById('lista');
+lista.innerHTML="";
+videos.forEach((v,i)=>{
+let prev=drivePreview(v.drive);
+let videoHtml = prev ? `<iframe src="${prev}" allow="autoplay" allowfullscreen></iframe>` : `<button class="play-btn" onclick="alert('Acá va a aparecer tu video de Drive cuando lo subas')">▶️ VER VIDEO</button>`;
+let card=document.createElement('div');
+card.className='card';
+card.innerHTML=`
+<div class="card-top"><b>🎥 ${v.titulo}</b><span>Apodo: ${v.apodo}</span><span>${v.desc||''}</span></div>
+<div class="video-box">${videoHtml}</div>
+<div class="reactions">
+<button onclick="reacc(this)">🔥 BANCO FUERTE</button>
+<button onclick="reacc(this)">😂 ME MATÓ</button>
+<button onclick="reacc(this)">🤯 ES UN MONTÓN</button>
+<button onclick="reacc(this)">❤️ ME LLEGÓ</button>
+<button onclick="reacc(this)">💩 UNA CAGADA</button>
+<button onclick="reacc(this)">↗️ LO MANDO AL GRUPO</button>
+</div>
+<div class="actions"><button class="report" onclick="reportar()">⚠️ REPORTAR</button><button class="report" onclick="comentar(${i})">💬 Comentarios</button></div>
+`;
+lista.appendChild(card);
+});
+}
+function reacc(btn){btn.classList.toggle('active');}
+function reportar(){
+let r=prompt("¿Por qué reportás este video?\n1 - No tiene que ver\n2 - Tiene porno\n3 - Violencia real\n4 - Datos personales\n5 - Acoso\nEscribí el número:");
+if(r) alert("Gracias. Lo revisamos nosotros, una persona real. Si viola los Términos, lo borramos.");
+}
+function comentar(i){let c=prompt("¿Qué viste? Escribí tu comentario:"); if(c) alert("Gracias! Tu comentario quedó: "+c);}
+function publicar(){
+let t=document.getElementById('titulo').value;
+let d=document.getElementById('desc').value;
+let a=document.getElementById('apodo').value||"Anónimo";
+let link=document.getElementById('drive').value;
+if(!t||!link){alert("Falta título y link de Drive");return;}
+videos.unshift({titulo:t,apodo:a,desc:d,drive:link});
+localStorage.setItem('archiviax-videos',JSON.stringify(videos));
+document.getElementById('subir').style.display='none';
+render();
+alert("¡Publicado! Tu video ya está en ARCHIVIAX.");
+}
+function buscar(){
+let q=document.getElementById('buscador').value.toLowerCase();
+let cards=document.querySelectorAll('.card');
+cards.forEach(c=>{c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none';});
+}
+render();
+</script>
 </body>
 </html>
