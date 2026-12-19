@@ -17,8 +17,8 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;padding:0}
 .card-top{padding:12px}
 .card-top b{font-size:15px}
 .card-top span{color:#888;font-size:12px;display:block}
-.video-box{background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
-.video-box iframe{width:100%;height:100%;border:0}
+.video-box{background:#000;display:flex;align-items:center;justify-content:center}
+.video-box video{width:100%;max-height:520px;object-fit:contain;background:#000;display:block}
 .play-btn{background:#00ff41;color:#000;border:0;padding:14px 22px;border-radius:10px;font-weight:900;font-size:16px;cursor:pointer}
 .reactions{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
 .reactions button{background:#222;color:#fff;border:1px solid #333;border-radius:20px;padding:7px 10px;font-size:12px;cursor:pointer}
@@ -56,7 +56,6 @@ Subilo acá. Acá no te lo bajamos.
 
 <div class="search"><input id="buscador" placeholder="🔍 Buscar video..." oninput="buscar()"></div>
 
-<!-- FORM SUBIR -->
 <div class="form" id="subir">
 <h3>SUBÍ TU VIDEO</h3>
 <input id="titulo" placeholder="Título del video - Ej: Mi abuela se cayó en el asado jajaja">
@@ -89,25 +88,25 @@ Subilo acá. Acá no te lo bajamos.
 let videos = JSON.parse(localStorage.getItem('archiviax-videos')||'[]');
 if(videos.length===0){
 videos=[
-{titulo:"Ejemplo: Mi primer video en ARCHIVIAX",apodo:"archiviax - Fundador",desc:"Este es un ejemplo. Tu video va a quedar así. Se ve adentro, sin irse a otra página.",drive:""},
+{titulo:"Ejemplo: Mi primer video en ARCHIVIAX",apodo:"Anónimo",desc:"Este es un ejemplo. Tu video va a quedar así. Se ve adentro, sin irse a otra página.",drive:""},
 ];
 }
 document.getElementById('acepto').onchange=function(){document.getElementById('btnPub').disabled=!this.checked;};
 
-function drivePreview(link){
+function driveDirecto(link){
 if(!link) return "";
 let id="";
 let m=link.match(/\/d\/([^\/]+)/);
 if(m) id=m[1];
 if(!id) return "";
-return "https://drive.google.com/file/d/"+id+"/preview";
+return "https://drive.google.com/uc?export=download&id="+id;
 }
 function render(){
 let lista=document.getElementById('lista');
 lista.innerHTML="";
 videos.forEach((v,i)=>{
-let prev=drivePreview(v.drive);
-let videoHtml = prev ? `<iframe src="${prev}" allow="autoplay" allowfullscreen></iframe>` : `<button class="play-btn" onclick="alert('Acá va a aparecer tu video de Drive cuando lo subas')">▶️ VER VIDEO</button>`;
+let src=driveDirecto(v.drive);
+let videoHtml = src ? `<video src="${src}" controls playsinline preload="metadata"></video>` : `<div style="padding:30px;text-align:center;"><button class="play-btn">▶️ VER VIDEO</button></div>`;
 let card=document.createElement('div');
 card.className='card';
 card.innerHTML=`
@@ -121,7 +120,7 @@ card.innerHTML=`
 <button onclick="reacc(this)">💩 UNA CAGADA</button>
 <button onclick="reacc(this)">↗️ LO MANDO AL GRUPO</button>
 </div>
-<div class="actions"><button class="report" onclick="reportar()">⚠️ REPORTAR</button><button class="report" onclick="comentar(${i})">💬 Comentarios</button></div>
+<div class="actions"><button class="report" onclick="reportar()">⚠️ REPORTAR</button><button class="report" onclick="comentar()">💬 Comentarios</button></div>
 `;
 lista.appendChild(card);
 });
@@ -131,7 +130,7 @@ function reportar(){
 let r=prompt("¿Por qué reportás este video?\n1 - No tiene que ver\n2 - Tiene porno\n3 - Violencia real\n4 - Datos personales\n5 - Acoso\nEscribí el número:");
 if(r) alert("Gracias. Lo revisamos nosotros, una persona real. Si viola los Términos, lo borramos.");
 }
-function comentar(i){let c=prompt("¿Qué viste? Escribí tu comentario:"); if(c) alert("Gracias! Tu comentario quedó: "+c);}
+function comentar(){let c=prompt("¿Qué viste? Escribí tu comentario:"); if(c) alert("Gracias! Tu comentario quedó: "+c);}
 function publicar(){
 let t=document.getElementById('titulo').value;
 let d=document.getElementById('desc').value;
