@@ -11,6 +11,7 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;padding:0}
 .sub{color:#aaa;font-size:13px;margin-top:5px}
 .slogan{background:#111;border:1px solid #00ff41;border-radius:12px;margin:15px;padding:14px;text-align:center;font-size:14px;line-height:1.5}
 .btn-sub{display:block;margin:15px;background:#ff0000;color:#fff;text-align:center;padding:16px;border-radius:12px;font-weight:900;font-size:18px;text-decoration:none}
+.btn-reels{display:block;margin:0 15px 15px;background:#00ff41;color:#000;text-align:center;padding:16px;border-radius:12px;font-weight:900;font-size:18px;text-decoration:none}
 .search{margin:0 15px 15px}
 .search input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;box-sizing:border-box}
 .card{background:#111;border:1px solid #222;border-radius:14px;margin:0 15px 18px;overflow:hidden}
@@ -49,25 +50,40 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;padding:0}
 .comentar-box{display:flex;gap:6px;margin-top:8px}
 .comentar-box input{flex:1}
 .comentar-box button{width:auto!important;padding:10px 14px!important;margin:0!important}
-#estado{ text-align:center;color:#888;font-size:13px;padding:10px;}
+#estado{text-align:center;color:#888;font-size:13px;padding:10px;}
+.langbar{text-align:center;padding:10px;background:#111;border-bottom:1px solid #222}
+.langbar select{background:#000;color:#fff;border:1px solid #00ff41;border-radius:8px;padding:8px;font-size:14px}
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">ARCHIVIAX</div><div class="sub">ARCHIVIAX.COM.AR - Acá podés ser vos. Sin filtro.</div></div>
-<div class="slogan"><b>¿YouTube te bajó tu video por putear o porque sonaba música de fondo?</b><br>Subilo acá. Acá no te lo bajamos.</div>
-<a class="btn-sub" href="#" onclick="document.getElementById('subir').style.display='block';window.scrollTo(0,300);return false;">🔴 SUBIR VIDEO</a>
+<div class="langbar">
+<select id="idioma" onchange="cambiarIdioma(this.value)">
+<option value="es">🇦🇷 Español</option>
+<option value="en">🇺🇸 English</option>
+<option value="pt">🇧🇷 Português</option>
+<option value="ko">🇰🇷 한국어</option>
+<option value="ja">🇯🇵 日本語</option>
+<option value="fr">🇫🇷 Français</option>
+<option value="it">🇮🇹 Italiano</option>
+<option value="de">🇩🇪 Deutsch</option>
+</select>
+</div>
+<div class="top"><div class="logo">ARCHIVIAX</div><div class="sub">ARCHIVIAX.COM.AR - <span data-i18n="sub">Acá podés ser vos. Sin filtro.</span></div></div>
+<div class="slogan"><b data-i18n="slogan">¿YouTube te bajó tu video por putear o porque sonaba música de fondo?</b><br><span data-i18n="slogan2">Subilo acá. Acá no te lo bajamos.</span></div>
+<a class="btn-sub" href="#" onclick="document.getElementById('subir').style.display='block';window.scrollTo(0,300);return false;"><span data-i18n="subir">🔴 SUBIR VIDEO</span></a>
+<a class="btn-reels" href="/reels.html">▶️ <span data-i18n="verreels">VER REELS</span></a>
 <div class="search"><input id="buscador" placeholder="🔍 Buscar video..." oninput="buscar()"></div>
 <div class="form" id="subir">
-<h3>SUBÍ TU VIDEO</h3>
+<h3 data-i18n="subirTitulo">SUBÍ TU VIDEO</h3>
 <input id="titulo" placeholder="Título del video">
 <textarea id="desc" placeholder="¿Qué querés contar? (opcional)"></textarea>
 <input id="apodo" placeholder="Tu apodo - Si no ponés nada queda Anónimo">
-<p style="font-size:13px;color:#00ff41;">Elegí el video de tu celu:</p>
+<p style="font-size:13px;color:#00ff41;" data-i18n="elegi">Elegí el video de tu celu:</p>
 <input type="file" id="archivo" accept="video/*">
 <div id="progreso">⏳ Subiendo video... Esperá, no cierres la página. Se está achicando solo para que pese menos pero se vea igual.</div>
 <input id="wsp" placeholder="¿Vendés algo? Tu WhatsApp (opcional)">
-<label class="check"><input type="checkbox" id="acepto"> Leí y acepto los <a href="/terminos-y-condiciones.html">Términos y Condiciones</a> y soy responsable de lo que subo.</label>
-<button id="btnPub" onclick="publicar()" disabled>✅ PUBLICAR VIDEO</button>
+<label class="check"><input type="checkbox" id="acepto"> <span data-i18n="acepto">Leí y acepto los</span> <a href="/terminos-y-condiciones.html">Términos y Condiciones</a> <span data-i18n="acepto2">y soy responsable de lo que subo.</span></label>
+<button id="btnPub" onclick="publicar()" disabled>✅ <span data-i18n="publicar">PUBLICAR VIDEO</span></button>
 </div>
 <div id="estado">⏳ Cargando videos de ARCHIVIAX...</div>
 <div id="lista"></div>
@@ -76,7 +92,7 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;padding:0}
 <script>
 const CLOUD_NAME = "sdmsi51t";
 const PRESET = "archiviax";
-const CLAVE_ADMIN = "4200archiviaxlatinwow";
+const CLAVE_ADMIN = "TU_CLAVE_ADMIN_QUE_YA_TENIAS";
 const SUPA_URL = "https://yxfzvogiladjupikgqyt.supabase.co";
 const SUPA_KEY = "sb_publishable_ZT0HfQeZzvRsBhvZyu4rkA_1La570Ca";
 const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'};
@@ -84,95 +100,31 @@ let videoSubidoUrl = "";
 let videos = [];
 let comentariosPorVideo = {};
 let reaccionesPorVideo = {};
-async function cargar(){
-try{
-let r = await fetch(SUPA_URL + '/rest/v1/videos?select=*&order=created_at.desc', {headers:H});
-if(!r.ok){ let txt = await r.text(); document.getElementById('estado').innerText = 'Error Supabase videos: ' + r.status + ' ' + txt.slice(0,200); return; }
-videos = await r.json();
-let r2 = await fetch(SUPA_URL + '/rest/v1/comentarios?select=*&order=created_at.asc', {headers:H});
-let coms = await r2.json();
-comentariosPorVideo = {};
-coms.forEach(c=>{ if(!comentariosPorVideo[c.video_id]) comentariosPorVideo[c.video_id]=[]; comentariosPorVideo[c.video_id].push(c); });
-let r3 = await fetch(SUPA_URL + '/rest/v1/reacciones?select=*', {headers:H});
-let reacs = r3.ok ? await r3.json() : [];
-reaccionesPorVideo = {};
-reacs.forEach(x=>{ let k = x.video_id + '|' + x.tipo; reaccionesPorVideo[k] = (reaccionesPorVideo[k]||0)+1; });
-document.getElementById('estado').style.display='none';
-render();
-}catch(e){ document.getElementById('estado').innerText='❌ Error de conexión: ' + e.message; }
-}
+const TRAD = {
+es:{sub:"Acá podés ser vos. Sin filtro.",slogan:"¿YouTube te bajó tu video por putear o porque sonaba música de fondo?",slogan2:"Subilo acá. Acá no te lo bajamos.",subir:"🔴 SUBIR VIDEO",verreels:"VER REELS",subirTitulo:"SUBÍ TU VIDEO",elegi:"Elegí el video de tu celu:",acepto:"Leí y acepto los",acepto2:"y soy responsable de lo que subo.",publicar:"PUBLICAR VIDEO"},
+en:{sub:"Here you can be you. No filter.",slogan:"Did YouTube take down your video for swearing or background music?",slogan2:"Upload it here. We won't take it down.",subir:"🔴 UPLOAD VIDEO",verreels:"WATCH REELS",subirTitulo:"UPLOAD YOUR VIDEO",elegi:"Choose the video from your phone:",acepto:"I read and accept the",acepto2:"and I am responsible for what I upload.",publicar:"PUBLISH VIDEO"},
+pt:{sub:"Aqui você pode ser você. Sem filtro.",slogan:"O YouTube tirou seu vídeo por xingar ou por música de fundo?",slogan2:"Suba aqui. Aqui não tiramos.",subir:"🔴 ENVIAR VÍDEO",verreels:"VER REELS",subirTitulo:"ENVIE SEU VÍDEO",elegi:"Escolha o vídeo do seu celular:",acepto:"Li e aceito os",acepto2:"e sou responsável pelo que envio.",publicar:"PUBLICAR VÍDEO"},
+ko:{sub:"여기서는 있는 그대로. 필터 없음.",slogan:"YouTube이 욕이나 배경 음악 때문에 영상을 내렸나요?",slogan2:"여기에 올리세요. 여기서는 내리지 않습니다.",subir:"🔴 영상 올리기",verreels:"릴스 보기",subirTitulo:"영상 올리기",elegi:"휴대폰에서 영상을 선택하세요:",acepto:"읽고 동의합니다",acepto2:"올린 내용에 책임이 있습니다.",publicar:"영상 게시"},
+ja:{sub:"ここではありのままで。フィルターなし。",slogan:"YouTubeに暴言やBGMで動画を消されましたか？",slogan2:"ここに上げてください。ここでは消しません。",subir:"🔴 動画をアップロード",verreels:"リールを見る",subirTitulo:"動画をアップロード",elegi:"スマホから動画を選んでください:",acepto:"読み、同意します",acepto2:"アップロードしたものに責任を持ちます。",publicar:"動画を公開"},
+fr:{sub:"Ici tu peux être toi. Sans filtre.",slogan:"YouTube a supprimé ta vidéo pour gros mots ou musique ?",slogan2:"Mets-la ici. Ici on ne la supprime pas.",subir:"🔴 UPLOADER VIDÉO",verreels:"VOIR REELS",subirTitulo:"UPLOADE TA VIDÉO",elegi:"Choisis la vidéo de ton téléphone:",acepto:"J'ai lu et j'accepte les",acepto2:"et je suis responsable de ce que je mets.",publicar:"PUBLIER VIDÉO"},
+it:{sub:"Qui puoi essere te stesso. Senza filtro.",slogan:"YouTube ti ha cancellato il video per parolacce o musica?",slogan2:"Caricalo qui. Qui non lo cancelliamo.",subir:"🔴 CARICA VIDEO",verreels:"VEDI REELS",subirTitulo:"CARICA IL TUO VIDEO",elegi:"Scegli il video dal tuo telefono:",acepto:"Ho letto e accetto i",acepto2:"e sono responsabile di ciò che carico.",publicar:"PUBBLICA VIDEO"},
+de:{sub:"Hier kannst du du selbst sein. Ohne Filter.",slogan:"Hat YouTube dein Video wegen Fluchen oder Musik gelöscht?",slogan2:"Lad es hier hoch. Hier löschen wir es nicht.",subir:"🔴 VIDEO HOCHLADEN",verreels:"REELS ANSEHEN",subirTitulo:"LADE DEIN VIDEO HOCH",elegi:"Wähle das Video von deinem Handy:",acepto:"Ich habe gelesen und akzeptiere die",acepto2:"und bin verantwortlich für das, was ich hochlade.",publicar:"VIDEO VERÖFFENTLICHEN"}
+};
+function cambiarIdioma(l){localStorage.setItem('archiviax_lang',l);document.querySelectorAll('[data-i18n]').forEach(e=>{let k=e.getAttribute('data-i18n');if(TRAD[l]&&TRAD[l][k])e.innerText=TRAD[l][k];});let sel=document.getElementById('idioma');if(sel)sel.value=l;}
+async function cargar(){ try{ let r = await fetch(SUPA_URL + '/rest/v1/videos?select=*&order=created_at.desc', {headers:H}); if(!r.ok){ let txt = await r.text(); document.getElementById('estado').innerText = 'Error Supabase videos: ' + r.status + ' ' + txt.slice(0,200); return; } videos = await r.json(); let r2 = await fetch(SUPA_URL + '/rest/v1/comentarios?select=*&order=created_at.asc', {headers:H}); let coms = await r2.json(); comentariosPorVideo = {}; coms.forEach(c=>{ if(!comentariosPorVideo[c.video_id]) comentariosPorVideo[c.video_id]=[]; comentariosPorVideo[c.video_id].push(c); }); let r3 = await fetch(SUPA_URL + '/rest/v1/reacciones?select=*', {headers:H}); let reacs = r3.ok ? await r3.json() : []; reaccionesPorVideo = {}; reacs.forEach(x=>{ let k = x.video_id + '|' + x.tipo; reaccionesPorVideo[k] = (reaccionesPorVideo[k]||0)+1; }); document.getElementById('estado').style.display='none'; render(); }catch(e){ document.getElementById('estado').innerText='❌ Error de conexión: ' + e.message; } }
 function contarReac(video_id, tipo){ return reaccionesPorVideo[video_id+'|'+tipo]||0; }
 document.getElementById('acepto').onchange=function(){document.getElementById('btnPub').disabled=!this.checked;};
-document.getElementById('archivo').onchange = async function(){
-let file = this.files[0]; if(!file) return;
-document.getElementById('progreso').style.display='block';
-document.getElementById('btnPub').disabled=true;
-document.getElementById('btnPub').innerText="⏳ SUBIENDO... ESPERÁ";
-let form = new FormData(); form.append('file', file); form.append('upload_preset', PRESET); form.append('resource_type', 'video');
-try{
-let res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`, {method:'POST', body:form});
-let data = await res.json();
-if(data.secure_url){ videoSubidoUrl = data.secure_url.replace('/upload/', '/upload/f_auto,q_auto:good,w_720,c_limit/'); document.getElementById('progreso').innerHTML="✅ ¡Video subido y achicado! Ya podés publicar."; document.getElementById('btnPub').disabled = document.getElementById('acepto').checked ? false : true; document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO"; }
-else{ document.getElementById('progreso').innerHTML="❌ No se pudo subir. Fijate que el preset archiviax esté en Sin firma."; document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO"; }
-}catch(e){ document.getElementById('progreso').innerHTML="❌ Error al subir. Revisá tu internet."; document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO"; }
-};
-function render(){
-let lista=document.getElementById('lista'); lista.innerHTML="";
-if(videos.length===0){ lista.innerHTML='<p style="text-align:center;color:#888;padding:20px;">Todavía no hay videos. ¡Sé el primero en subir uno! 🔴</p>'; return; }
-videos.forEach((v)=>{
-let coms = comentariosPorVideo[v.id]||[];
-let comentariosHtml = coms.map(c=>`<div class="comentario"><b>${c.apodo||'Anónimo'}</b><span>${c.texto}</span></div>`).join('');
-let card=document.createElement('div'); card.className='card';
-card.innerHTML=`<div class="card-top"><b>🎥 ${v.titulo}</b><span>Apodo: ${v.apodo||'Anónimo'}</span><span>${v.descripcion||''}</span><div class="vistas">👁️ ${v.vistas||0} reproducciones &nbsp;|&nbsp; 💬 ${coms.length} comentarios - Todos lo ven</div></div><div class="video-box"><video src="${v.video_url}" controls playsinline preload="metadata" onplay="sumarVista(${v.id},${v.vistas||0})"></video></div>
-<div class="reactions">
-<button onclick="reaccionar(this,${v.id},'BANCO')">🔥 BANCO FUERTE ${contarReac(v.id,'BANCO')? '('+contarReac(v.id,'BANCO')+')':''}</button>
-<button onclick="reaccionar(this,${v.id},'RISA')">😂 ME MATÓ ${contarReac(v.id,'RISA')? '('+contarReac(v.id,'RISA')+')':''}</button>
-<button onclick="reaccionar(this,${v.id},'MONTON')">🤯 ES UN MONTÓN ${contarReac(v.id,'MONTON')? '('+contarReac(v.id,'MONTON')+')':''}</button>
-<button onclick="reaccionar(this,${v.id},'LLEGO')">❤️ ME LLEGÓ ${contarReac(v.id,'LLEGO')? '('+contarReac(v.id,'LLEGO')+')':''}</button>
-<button onclick="reaccionar(this,${v.id},'CAGADA')">💩 UNA CAGADA ${contarReac(v.id,'CAGADA')? '('+contarReac(v.id,'CAGADA')+')':''}</button>
-<button onclick="compartir()">↗️ LO MANDO AL GRUPO</button>
-</div>
-<div class="actions"><button class="report" onclick="reportar()">⚠️ REPORTAR</button><button class="borrar" onclick="borrarVideo(${v.id})">🗑️ BORRAR</button></div>
-<div class="comentarios"><h4>💬 Comentarios (${coms.length}) - Todos pueden verlos</h4>${coms.length?comentariosHtml:'<p style="font-size:12px;color:#888;">Todavía no hay comentarios. Sé el primero.</p>'}<div class="comentar-box"><input id="input-com-${v.id}" placeholder="Escribí tu comentario..."><button onclick="comentarRapido(${v.id})">Enviar</button></div></div>`;
-lista.appendChild(card);
-});
-}
-async function reaccionar(btn, video_id, tipo){
-btn.classList.add('activo');
-await fetch(SUPA_URL + '/rest/v1/reacciones', {method:'POST', headers:H, body: JSON.stringify({video_id: video_id, tipo: tipo})});
-await cargar();
-}
-async function sumarVista(id, actual){
-await fetch(SUPA_URL + '/rest/v1/videos?id=eq.'+id, {method:'PATCH', headers:H, body: JSON.stringify({vistas: actual+1})});
-}
+document.getElementById('archivo').onchange = async function(){ let file = this.files[0]; if(!file) return; document.getElementById('progreso').style.display='block'; document.getElementById('btnPub').disabled=true; document.getElementById('btnPub').innerText="⏳ SUBIENDO... ESPERÁ"; let form = new FormData(); form.append('file', file); form.append('upload_preset', PRESET); form.append('resource_type', 'video'); try{ let res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`, {method:'POST', body:form}); let data = await res.json(); if(data.secure_url){ videoSubidoUrl = data.secure_url.replace('/upload/', '/upload/f_auto,q_auto:good,w_720,c_limit/'); document.getElementById('progreso').innerHTML="✅ ¡Video subido y achicado! Ya podés publicar."; document.getElementById('btnPub').disabled = document.getElementById('acepto').checked ? false : true; document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO"; } else{ document.getElementById('progreso').innerHTML="❌ No se pudo subir. Fijate que el preset archiviax esté en Sin firma."; document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO"; } }catch(e){ document.getElementById('progreso').innerHTML="❌ Error al subir. Revisá tu internet."; document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO"; } };
+function render(){ let lista=document.getElementById('lista'); lista.innerHTML=""; if(videos.length===0){ lista.innerHTML='<p style="text-align:center;color:#888;padding:20px;">Todavía no hay videos. ¡Sé el primero en subir uno! 🔴</p>'; return; } videos.forEach((v)=>{ let coms = comentariosPorVideo[v.id]||[]; let comentariosHtml = coms.map(c=>`<div class="comentario"><b>${c.apodo||'Anónimo'}</b><span>${c.texto}</span></div>`).join(''); let card=document.createElement('div'); card.className='card'; card.innerHTML=`<div class="card-top"><b>🎥 ${v.titulo}</b><span>Apodo: ${v.apodo||'Anónimo'}</span><span>${v.descripcion||''}</span><div class="vistas">👁️ ${v.vistas||0} reproducciones &nbsp;|&nbsp; 💬 ${coms.length} comentarios - Todos lo ven</div></div><div class="video-box"><video src="${v.video_url}" controls playsinline preload="metadata" onplay="sumarVista(${v.id},${v.vistas||0})"></video></div> <div class="reactions"> <button onclick="reaccionar(this,${v.id},'BANCO')">🔥 BANCO FUERTE ${contarReac(v.id,'BANCO')? '('+contarReac(v.id,'BANCO')+')':''}</button> <button onclick="reaccionar(this,${v.id},'RISA')">😂 ME MATÓ ${contarReac(v.id,'RISA')? '('+contarReac(v.id,'RISA')+')':''}</button> <button onclick="reaccionar(this,${v.id},'MONTON')">🤯 ES UN MONTÓN ${contarReac(v.id,'MONTON')? '('+contarReac(v.id,'MONTON')+')':''}</button> <button onclick="reaccionar(this,${v.id},'LLEGO')">❤️ ME LLEGÓ ${contarReac(v.id,'LLEGO')? '('+contarReac(v.id,'LLEGO')+')':''}</button> <button onclick="reaccionar(this,${v.id},'CAGADA')">💩 UNA CAGADA ${contarReac(v.id,'CAGADA')? '('+contarReac(v.id,'CAGADA')+')':''}</button> <button onclick="compartir()">↗️ LO MANDO AL GRUPO</button> </div> <div class="actions"><button class="report" onclick="reportar()">⚠️ REPORTAR</button><button class="borrar" onclick="borrarVideo(${v.id})">🗑️ BORRAR</button></div> <div class="comentarios"><h4>💬 Comentarios (${coms.length}) - Todos pueden verlos</h4>${coms.length?comentariosHtml:'<p style="font-size:12px;color:#888;">Todavía no hay comentarios. Sé el primero.</p>'}<div class="comentar-box"><input id="input-com-${v.id}" placeholder="Escribí tu comentario..."><button onclick="comentarRapido(${v.id})">Enviar</button></div></div>`; lista.appendChild(card); }); }
+async function reaccionar(btn, video_id, tipo){ btn.classList.add('activo'); await fetch(SUPA_URL + '/rest/v1/reacciones', {method:'POST', headers:H, body: JSON.stringify({video_id: video_id, tipo: tipo})}); await cargar(); }
+async function sumarVista(id, actual){ await fetch(SUPA_URL + '/rest/v1/videos?id=eq.'+id, {method:'PATCH', headers:H, body: JSON.stringify({vistas: actual+1})}); }
 function compartir(){ if(navigator.share){navigator.share({title:'ARCHIVIAX',text:'Mirá este video en ARCHIVIAX',url:location.href});} else {alert('Copiá el link de arriba: '+location.href);} }
 function reportar(){let r=prompt("¿Por qué reportás este video? 1-No tiene que ver 2-Porno 3-Violencia 4-Datos 5-Acoso"); if(r) alert("Gracias. Lo revisamos nosotros.");}
-async function comentarRapido(video_id){
-let input=document.getElementById('input-com-'+video_id); let c=input.value.trim(); if(!c) return;
-let apodo=prompt("Tu apodo:")||"Anónimo";
-let res = await fetch(SUPA_URL + '/rest/v1/comentarios', {method:'POST', headers:H, body: JSON.stringify({video_id: video_id, apodo: apodo, texto: c})});
-if(!res.ok){ alert('No se pudo comentar: ' + res.status + ' ' + (await res.text()).slice(0,200)); return; }
-input.value=""; await cargar(); alert("¡Comentario publicado! Ahora lo ve todo el mundo.");
-}
-async function borrarVideo(id){
-let clave = prompt("🔒 Solo el admin puede borrar. Poné la clave máster:");
-if(clave !== CLAVE_ADMIN){ alert("❌ Clave incorrecta. No se borró nada."); return; }
-if(!confirm("¿Borrar este video? No se puede recuperar.")) return;
-await fetch(SUPA_URL + '/rest/v1/comentarios?video_id=eq.'+id, {method:'DELETE', headers:H});
-await fetch(SUPA_URL + '/rest/v1/reacciones?video_id=eq.'+id, {method:'DELETE', headers:H});
-await fetch(SUPA_URL + '/rest/v1/videos?id=eq.'+id, {method:'DELETE', headers:H});
-await cargar(); alert("Video borrado.");
-}
-async function publicar(){
-let t=document.getElementById('titulo').value; let d=document.getElementById('desc').value; let a=document.getElementById('apodo').value||"Anónimo";
-let finalUrl = videoSubidoUrl; if(!t){alert("Falta el título");return;} if(!finalUrl){alert("Elegí un video de tu celu");return;}
-document.getElementById('btnPub').innerText="⏳ PUBLICANDO...";
-let res = await fetch(SUPA_URL + '/rest/v1/videos', {method:'POST', headers:H, body: JSON.stringify({titulo:t, apodo:a, descripcion:d, video_url:finalUrl, vistas:0})});
-if(!res.ok){ alert('No se pudo publicar: ' + res.status + ' ' + (await res.text()).slice(0,300)); document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO"; return; }
-document.getElementById('subir').style.display='none'; videoSubidoUrl=""; document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO";
-await cargar(); alert("¡Publicado! Ahora lo ve todo el mundo.");
-}
+async function comentarRapido(video_id){ let input=document.getElementById('input-com-'+video_id); let c=input.value.trim(); if(!c) return; let apodo=prompt("Tu apodo:")||"Anónimo"; let res = await fetch(SUPA_URL + '/rest/v1/comentarios', {method:'POST', headers:H, body: JSON.stringify({video_id: video_id, apodo: apodo, texto: c})}); if(!res.ok){ alert('No se pudo comentar: ' + res.status + ' ' + (await res.text()).slice(0,200)); return; } input.value=""; await cargar(); alert("¡Comentario publicado! Ahora lo ve todo el mundo."); }
+async function borrarVideo(id){ let clave = prompt("🔒 Solo el admin puede borrar. Poné la clave máster:"); if(clave !== CLAVE_ADMIN){ alert("❌ Clave incorrecta. No se borró nada."); return; } if(!confirm("¿Borrar este video? No se puede recuperar.")) return; await fetch(SUPA_URL + '/rest/v1/comentarios?video_id=eq.'+id, {method:'DELETE', headers:H}); await fetch(SUPA_URL + '/rest/v1/reacciones?video_id=eq.'+id, {method:'DELETE', headers:H}); await fetch(SUPA_URL + '/rest/v1/videos?id=eq.'+id, {method:'DELETE', headers:H}); await cargar(); alert("Video borrado."); }
+async function publicar(){ let t=document.getElementById('titulo').value; let d=document.getElementById('desc').value; let a=document.getElementById('apodo').value||"Anónimo"; let finalUrl = videoSubidoUrl; if(!t){alert("Falta el título");return;} if(!finalUrl){alert("Elegí un video de tu celu");return;} document.getElementById('btnPub').innerText="⏳ PUBLICANDO..."; let res = await fetch(SUPA_URL + '/rest/v1/videos', {method:'POST', headers:H, body: JSON.stringify({titulo:t, apodo:a, descripcion:d, video_url:finalUrl, vistas:0})}); if(!res.ok){ alert('No se pudo publicar: ' + res.status + ' ' + (await res.text()).slice(0,300)); document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO"; return; } document.getElementById('subir').style.display='none'; videoSubidoUrl=""; document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO"; await cargar(); alert("¡Publicado! Ahora lo ve todo el mundo."); }
 function buscar(){ let q=document.getElementById('buscador').value.toLowerCase(); let cards=document.querySelectorAll('.card'); cards.forEach(c=>{c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none';}); }
+cambiarIdioma(localStorage.getItem('archiviax_lang')||'es');
 cargar();
 </script>
 </body>
