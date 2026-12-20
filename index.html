@@ -22,6 +22,7 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;padding:0}
 .video-box video{width:100%;max-height:520px;object-fit:contain;background:#000;display:block}
 .reactions{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
 .reactions button{background:#222;color:#fff;border:1px solid #333;border-radius:20px;padding:7px 10px;font-size:12px;cursor:pointer}
+.reactions button.activo{background:#00ff41;color:#000;font-weight:900}
 .actions{display:flex;justify-content:space-between;padding:0 12px 12px;flex-wrap:wrap;gap:6px}
 .report{background:transparent;border:1px solid #555;color:#aaa;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
 .borrar{background:transparent;border:1px solid #333;color:#555;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
@@ -34,8 +35,9 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;padding:0}
 .check a{color:#00ff41}
 .dona{background:#111;border:1px solid #ffcc00;border-radius:12px;margin:15px;padding:14px;text-align:center}
 .dona b{color:#ffcc00}
+.dona a{color:#00ff41}
 .bar{background:#333;height:12px;border-radius:20px;margin:10px 0;overflow:hidden}
-.bar div{background:#00ff41;height:100%;width:75%}
+.bar div{background:#00ff41;height:100%;width:1%}
 .footer{text-align:center;color:#888;font-size:12px;padding:20px}
 .footer a{color:#00ff41;margin:0 8px}
 #progreso{display:none;background:#222;border-radius:10px;padding:10px;margin-top:10px;font-size:13px;text-align:center}
@@ -69,7 +71,7 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;padding:0}
 </div>
 <div id="estado">⏳ Cargando videos de ARCHIVIAX...</div>
 <div id="lista"></div>
-<div class="dona"><b>❤️ AYUDANOS A MANTENER ARCHIVIAX SIN PUBLICIDAD</b><p style="font-size:13px;">Alias: <b>archiviax.mp</b><br>PayPal: <b>paypal.me/archiviax</b></p><p style="font-size:12px;">Este mes juntamos: $45.000 de $60.000 para pagar el servidor</p><div class="bar"><div></div></div></div>
+<div class="dona"><b>❤️ AYUDANOS A MANTENER ARCHIVIAX SIN PUBLICIDAD</b><p style="font-size:13px;">🇦🇷 Pesos argentinos - Alias: <b>archiviax.nx</b><br>🌍 Internacional - PayPal: <a href="https://paypal.me/Vnetadejuegos">paypal.me/Vnetadejuegos</a></p><p style="font-size:12px;">Este mes juntamos: $200 de $460.000 para pagar el servidor</p><div class="bar"><div></div></div><p style="font-size:12px;color:#aaa;">Falta $459.800 para llegar a la meta. ¡Cada ayuda suma!</p></div>
 <div class="footer"><a href="/terminos-y-condiciones.html">Términos y Condiciones</a> | <a href="/privacidad.html">Privacidad</a><p>Copyright ARCHIVIAX.COM.AR 2026 - Todos los derechos reservados</p></div>
 <script>
 const CLOUD_NAME = "sdmsi51t";
@@ -81,20 +83,25 @@ const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'
 let videoSubidoUrl = "";
 let videos = [];
 let comentariosPorVideo = {};
+let reaccionesPorVideo = {};
 async function cargar(){
 try{
 let r = await fetch(SUPA_URL + '/rest/v1/videos?select=*&order=created_at.desc', {headers:H});
 if(!r.ok){ let txt = await r.text(); document.getElementById('estado').innerText = 'Error Supabase videos: ' + r.status + ' ' + txt.slice(0,200); return; }
 videos = await r.json();
 let r2 = await fetch(SUPA_URL + '/rest/v1/comentarios?select=*&order=created_at.asc', {headers:H});
-if(!r2.ok){ let txt2 = await r2.text(); document.getElementById('estado').innerText = 'Error Supabase comentarios: ' + r2.status + ' ' + txt2.slice(0,200); return; }
 let coms = await r2.json();
 comentariosPorVideo = {};
 coms.forEach(c=>{ if(!comentariosPorVideo[c.video_id]) comentariosPorVideo[c.video_id]=[]; comentariosPorVideo[c.video_id].push(c); });
+let r3 = await fetch(SUPA_URL + '/rest/v1/reacciones?select=*', {headers:H});
+let reacs = r3.ok ? await r3.json() : [];
+reaccionesPorVideo = {};
+reacs.forEach(x=>{ let k = x.video_id + '|' + x.tipo; reaccionesPorVideo[k] = (reaccionesPorVideo[k]||0)+1; });
 document.getElementById('estado').style.display='none';
 render();
 }catch(e){ document.getElementById('estado').innerText='❌ Error de conexión: ' + e.message; }
 }
+function contarReac(video_id, tipo){ return reaccionesPorVideo[video_id+'|'+tipo]||0; }
 document.getElementById('acepto').onchange=function(){document.getElementById('btnPub').disabled=!this.checked;};
 document.getElementById('archivo').onchange = async function(){
 let file = this.files[0]; if(!file) return;
@@ -118,11 +125,11 @@ let comentariosHtml = coms.map(c=>`<div class="comentario"><b>${c.apodo||'Anóni
 let card=document.createElement('div'); card.className='card';
 card.innerHTML=`<div class="card-top"><b>🎥 ${v.titulo}</b><span>Apodo: ${v.apodo||'Anónimo'}</span><span>${v.descripcion||''}</span><div class="vistas">👁️ ${v.vistas||0} reproducciones &nbsp;|&nbsp; 💬 ${coms.length} comentarios - Todos lo ven</div></div><div class="video-box"><video src="${v.video_url}" controls playsinline preload="metadata" onplay="sumarVista(${v.id},${v.vistas||0})"></video></div>
 <div class="reactions">
-<button onclick="reacc(this)">🔥 BANCO FUERTE</button>
-<button onclick="reacc(this)">😂 ME MATÓ</button>
-<button onclick="reacc(this)">🤯 ES UN MONTÓN</button>
-<button onclick="reacc(this)">❤️ ME LLEGÓ</button>
-<button onclick="reacc(this)">💩 UNA CAGADA</button>
+<button onclick="reaccionar(this,${v.id},'BANCO')">🔥 BANCO FUERTE ${contarReac(v.id,'BANCO')? '('+contarReac(v.id,'BANCO')+')':''}</button>
+<button onclick="reaccionar(this,${v.id},'RISA')">😂 ME MATÓ ${contarReac(v.id,'RISA')? '('+contarReac(v.id,'RISA')+')':''}</button>
+<button onclick="reaccionar(this,${v.id},'MONTON')">🤯 ES UN MONTÓN ${contarReac(v.id,'MONTON')? '('+contarReac(v.id,'MONTON')+')':''}</button>
+<button onclick="reaccionar(this,${v.id},'LLEGO')">❤️ ME LLEGÓ ${contarReac(v.id,'LLEGO')? '('+contarReac(v.id,'LLEGO')+')':''}</button>
+<button onclick="reaccionar(this,${v.id},'CAGADA')">💩 UNA CAGADA ${contarReac(v.id,'CAGADA')? '('+contarReac(v.id,'CAGADA')+')':''}</button>
 <button onclick="compartir()">↗️ LO MANDO AL GRUPO</button>
 </div>
 <div class="actions"><button class="report" onclick="reportar()">⚠️ REPORTAR</button><button class="borrar" onclick="borrarVideo(${v.id})">🗑️ BORRAR</button></div>
@@ -130,10 +137,14 @@ card.innerHTML=`<div class="card-top"><b>🎥 ${v.titulo}</b><span>Apodo: ${v.ap
 lista.appendChild(card);
 });
 }
+async function reaccionar(btn, video_id, tipo){
+btn.classList.add('activo');
+await fetch(SUPA_URL + '/rest/v1/reacciones', {method:'POST', headers:H, body: JSON.stringify({video_id: video_id, tipo: tipo})});
+await cargar();
+}
 async function sumarVista(id, actual){
 await fetch(SUPA_URL + '/rest/v1/videos?id=eq.'+id, {method:'PATCH', headers:H, body: JSON.stringify({vistas: actual+1})});
 }
-function reacc(btn){ btn.style.background = btn.style.background==='rgb(0, 255, 65)' ? '' : '#00ff41'; btn.style.color = btn.style.color==='rgb(0, 0, 0)' ? '' : '#000'; }
 function compartir(){ if(navigator.share){navigator.share({title:'ARCHIVIAX',text:'Mirá este video en ARCHIVIAX',url:location.href});} else {alert('Copiá el link de arriba: '+location.href);} }
 function reportar(){let r=prompt("¿Por qué reportás este video? 1-No tiene que ver 2-Porno 3-Violencia 4-Datos 5-Acoso"); if(r) alert("Gracias. Lo revisamos nosotros.");}
 async function comentarRapido(video_id){
@@ -148,6 +159,7 @@ let clave = prompt("🔒 Solo el admin puede borrar. Poné la clave máster:");
 if(clave !== CLAVE_ADMIN){ alert("❌ Clave incorrecta. No se borró nada."); return; }
 if(!confirm("¿Borrar este video? No se puede recuperar.")) return;
 await fetch(SUPA_URL + '/rest/v1/comentarios?video_id=eq.'+id, {method:'DELETE', headers:H});
+await fetch(SUPA_URL + '/rest/v1/reacciones?video_id=eq.'+id, {method:'DELETE', headers:H});
 await fetch(SUPA_URL + '/rest/v1/videos?id=eq.'+id, {method:'DELETE', headers:H});
 await cargar(); alert("Video borrado.");
 }
