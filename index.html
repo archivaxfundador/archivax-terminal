@@ -19,7 +19,6 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;padding:0}
 .card-top span{color:#888;font-size:12px;display:block}
 .video-box{background:#000;display:flex;align-items:center;justify-content:center}
 .video-box video{width:100%;max-height:520px;object-fit:contain;background:#000;display:block}
-.play-btn{background:#00ff41;color:#000;border:0;padding:14px 22px;border-radius:10px;font-weight:900;font-size:16px;cursor:pointer}
 .reactions{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
 .reactions button{background:#222;color:#fff;border:1px solid #333;border-radius:20px;padding:7px 10px;font-size:12px;cursor:pointer}
 .reactions button.active{background:#00ff41;color:#000;font-weight:700}
@@ -38,116 +37,57 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;padding:0}
 .bar div{background:#00ff41;height:100%;width:75%}
 .footer{text-align:center;color:#888;font-size:12px;padding:20px}
 .footer a{color:#00ff41;margin:0 8px}
+#progreso{display:none;background:#222;border-radius:10px;padding:10px;margin-top:10px;font-size:13px;text-align:center}
 </style>
 </head>
 <body>
-
-<div class="top">
-<div class="logo">ARCHIVIAX</div>
-<div class="sub">ARCHIVIAX.COM.AR - Acá podés ser vos. Sin filtro.</div>
-</div>
-
-<div class="slogan">
-<b>¿YouTube te bajó tu video por putear o porque sonaba música de fondo?</b><br>
-Subilo acá. Acá no te lo bajamos.
-</div>
-
+<div class="top"><div class="logo">ARCHIVIAX</div><div class="sub">ARCHIVIAX.COM.AR - Acá podés ser vos. Sin filtro.</div></div>
+<div class="slogan"><b>¿YouTube te bajó tu video por putear o porque sonaba música de fondo?</b><br>Subilo acá. Acá no te lo bajamos.</div>
 <a class="btn-sub" href="#" onclick="document.getElementById('subir').style.display='block';window.scrollTo(0,300);return false;">🔴 SUBIR VIDEO</a>
-
 <div class="search"><input id="buscador" placeholder="🔍 Buscar video..." oninput="buscar()"></div>
-
 <div class="form" id="subir">
 <h3>SUBÍ TU VIDEO</h3>
-<input id="titulo" placeholder="Título del video - Ej: Mi abuela se cayó en el asado jajaja">
+<input id="titulo" placeholder="Título del video">
 <textarea id="desc" placeholder="¿Qué querés contar? (opcional)"></textarea>
 <input id="apodo" placeholder="Tu apodo - Si no ponés nada queda Anónimo">
-<input id="drive" placeholder="Pegá tu link de Drive - Ej: https://drive.google.com/file/d/.../view">
+<p style="font-size:13px;color:#00ff41;">1. Elegí el video de tu celu:</p>
+<input type="file" id="archivo" accept="video/*">
+<div id="progreso">⏳ Subiendo video... Esperá, no cierres la página. Se está achicando solo para que pese menos pero se vea igual.</div>
+<p style="font-size:12px;color:#aaa;">O si ya lo tenés en Cloudinary, pegá el link acá:</p>
+<input id="linkCloud" placeholder="Pegá link de Cloudinary (opcional)">
 <input id="wsp" placeholder="¿Vendés algo? Tu WhatsApp (opcional)">
 <label class="check"><input type="checkbox" id="acepto"> Leí y acepto los <a href="/terminos-y-condiciones.html">Términos y Condiciones</a> y soy responsable de lo que subo.</label>
 <button id="btnPub" onclick="publicar()" disabled>✅ PUBLICAR VIDEO</button>
-<p style="font-size:11px;color:#888;">Acá podés putear, gritar, asustarte. Acá no te bajamos el video porque sonaba música de fondo en tu casa.</p>
 </div>
-
 <div id="lista"></div>
-
-<div class="dona">
-<b>❤️ AYUDANOS A MANTENER ARCHIVIAX SIN PUBLICIDAD</b>
-<p style="font-size:13px;">Si te gusta la página, doná lo que quieras. Sin tu ayuda, tenemos que poner publicidad.</p>
-<p style="font-size:13px;">Alias: <b>archiviax.mp</b><br>PayPal: <b>paypal.me/archiviax</b></p>
-<p style="font-size:12px;">Este mes juntamos: $45.000 de $60.000 para pagar el servidor</p>
-<div class="bar"><div></div></div>
-<p style="font-size:11px;color:#aaa;">Somos transparentes. Esta plata es solo para pagar el dominio y el espacio de los videos.</p>
-</div>
-
-<div class="footer">
-<a href="/terminos-y-condiciones.html">Términos y Condiciones</a> | <a href="/privacidad.html">Privacidad</a>
-<p>Copyright ARCHIVIAX.COM.AR 2026 - Todos los derechos reservados</p>
-</div>
-
+<div class="dona"><b>❤️ AYUDANOS A MANTENER ARCHIVIAX SIN PUBLICIDAD</b><p style="font-size:13px;">Alias: <b>archiviax.mp</b><br>PayPal: <b>paypal.me/archiviax</b></p><p style="font-size:12px;">Este mes juntamos: $45.000 de $60.000 para pagar el servidor</p><div class="bar"><div></div></div></div>
+<div class="footer"><a href="/terminos-y-condiciones.html">Términos y Condiciones</a> | <a href="/privacidad.html">Privacidad</a><p>Copyright ARCHIVIAX.COM.AR 2026 - Todos los derechos reservados</p></div>
 <script>
+const CLOUD_NAME = "sdmsi51t";
+const PRESET = "archiviax";
+let videoSubidoUrl = "";
 let videos = JSON.parse(localStorage.getItem('archiviax-videos')||'[]');
-if(videos.length===0){
-videos=[
-{titulo:"Ejemplo: Mi primer video en ARCHIVIAX",apodo:"Anónimo",desc:"Este es un ejemplo. Tu video va a quedar así. Se ve adentro, sin irse a otra página.",drive:""},
-];
-}
+if(videos.length===0){videos=[{titulo:"Ejemplo: Mi primer video en ARCHIVIAX",apodo:"Anónimo",desc:"Este es un ejemplo. Tu video va a quedar así.",video:""}];}
 document.getElementById('acepto').onchange=function(){document.getElementById('btnPub').disabled=!this.checked;};
-
-function driveDirecto(link){
-if(!link) return "";
-let id="";
-let m=link.match(/\/d\/([^\/]+)/);
-if(m) id=m[1];
-if(!id) return "";
-return "https://drive.google.com/uc?export=download&id="+id;
-}
-function render(){
-let lista=document.getElementById('lista');
-lista.innerHTML="";
-videos.forEach((v,i)=>{
-let src=driveDirecto(v.drive);
-let videoHtml = src ? `<video src="${src}" controls playsinline preload="metadata"></video>` : `<div style="padding:30px;text-align:center;"><button class="play-btn">▶️ VER VIDEO</button></div>`;
-let card=document.createElement('div');
-card.className='card';
-card.innerHTML=`
-<div class="card-top"><b>🎥 ${v.titulo}</b><span>Apodo: ${v.apodo}</span><span>${v.desc||''}</span></div>
-<div class="video-box">${videoHtml}</div>
-<div class="reactions">
-<button onclick="reacc(this)">🔥 BANCO FUERTE</button>
-<button onclick="reacc(this)">😂 ME MATÓ</button>
-<button onclick="reacc(this)">🤯 ES UN MONTÓN</button>
-<button onclick="reacc(this)">❤️ ME LLEGÓ</button>
-<button onclick="reacc(this)">💩 UNA CAGADA</button>
-<button onclick="reacc(this)">↗️ LO MANDO AL GRUPO</button>
-</div>
-<div class="actions"><button class="report" onclick="reportar()">⚠️ REPORTAR</button><button class="report" onclick="comentar()">💬 Comentarios</button></div>
-`;
-lista.appendChild(card);
-});
-}
+document.getElementById('archivo').onchange = async function(){
+let file = this.files[0]; if(!file) return;
+document.getElementById('progreso').style.display='block';
+document.getElementById('btnPub').disabled=true;
+document.getElementById('btnPub').innerText="⏳ SUBIENDO... ESPERÁ";
+let form = new FormData(); form.append('file', file); form.append('upload_preset', PRESET); form.append('resource_type', 'video');
+try{
+let res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`, {method:'POST', body:form});
+let data = await res.json();
+if(data.secure_url){ videoSubidoUrl = data.secure_url.replace('/upload/', '/upload/f_auto,q_auto:good,w_720,c_limit/'); document.getElementById('progreso').innerHTML="✅ ¡Video subido y achicado! Ya podés publicar."; document.getElementById('btnPub').disabled = document.getElementById('acepto').checked ? false : true; document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO"; }
+else{ document.getElementById('progreso').innerHTML="❌ No se pudo subir. Fijate que el preset archiviax esté en Sin firma."; document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO"; }
+}catch(e){ document.getElementById('progreso').innerHTML="❌ Error al subir. Revisá tu internet."; document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO"; }
+};
+function render(){ let lista=document.getElementById('lista'); lista.innerHTML=""; videos.forEach((v,i)=>{ let src=v.video||""; let videoHtml = src ? `<video src="${src}" controls playsinline preload="metadata"></video>` : `<div style="padding:30px;text-align:center;">▶️ VER VIDEO</div>`; let card=document.createElement('div'); card.className='card'; card.innerHTML=`<div class="card-top"><b>🎥 ${v.titulo}</b><span>Apodo: ${v.apodo}</span><span>${v.desc||''}</span></div><div class="video-box">${videoHtml}</div><div class="reactions"><button onclick="reacc(this)">🔥 BANCO FUERTE</button><button onclick="reacc(this)">😂 ME MATÓ</button><button onclick="reacc(this)">🤯 ES UN MONTÓN</button><button onclick="reacc(this)">❤️ ME LLEGÓ</button><button onclick="reacc(this)">💩 UNA CAGADA</button><button onclick="reacc(this)">↗️ LO MANDO AL GRUPO</button></div><div class="actions"><button class="report" onclick="reportar()">⚠️ REPORTAR</button><button class="report" onclick="comentar()">💬 Comentarios</button></div>`; lista.appendChild(card); }); }
 function reacc(btn){btn.classList.toggle('active');}
-function reportar(){
-let r=prompt("¿Por qué reportás este video?\n1 - No tiene que ver\n2 - Tiene porno\n3 - Violencia real\n4 - Datos personales\n5 - Acoso\nEscribí el número:");
-if(r) alert("Gracias. Lo revisamos nosotros, una persona real. Si viola los Términos, lo borramos.");
-}
-function comentar(){let c=prompt("¿Qué viste? Escribí tu comentario:"); if(c) alert("Gracias! Tu comentario quedó: "+c);}
-function publicar(){
-let t=document.getElementById('titulo').value;
-let d=document.getElementById('desc').value;
-let a=document.getElementById('apodo').value||"Anónimo";
-let link=document.getElementById('drive').value;
-if(!t||!link){alert("Falta título y link de Drive");return;}
-videos.unshift({titulo:t,apodo:a,desc:d,drive:link});
-localStorage.setItem('archiviax-videos',JSON.stringify(videos));
-document.getElementById('subir').style.display='none';
-render();
-alert("¡Publicado! Tu video ya está en ARCHIVIAX.");
-}
-function buscar(){
-let q=document.getElementById('buscador').value.toLowerCase();
-let cards=document.querySelectorAll('.card');
-cards.forEach(c=>{c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none';});
-}
+function reportar(){let r=prompt("¿Por qué reportás este video? 1-No tiene que ver 2-Porno 3-Violencia 4-Datos 5-Acoso"); if(r) alert("Gracias. Lo revisamos nosotros.");}
+function comentar(){let c=prompt("Escribí tu comentario:"); if(c) alert("Gracias! Quedó: "+c);}
+function publicar(){ let t=document.getElementById('titulo').value; let d=document.getElementById('desc').value; let a=document.getElementById('apodo').value||"Anónimo"; let linkManual=document.getElementById('linkCloud').value; let finalUrl = videoSubidoUrl || linkManual; if(!t){alert("Falta el título");return;} if(!finalUrl){alert("Elegí un video de tu celu");return;} videos.unshift({titulo:t,apodo:a,desc:d,video:finalUrl}); localStorage.setItem('archiviax-videos',JSON.stringify(videos)); document.getElementById('subir').style.display='none'; videoSubidoUrl=""; render(); alert("¡Publicado!"); }
+function buscar(){ let q=document.getElementById('buscador').value.toLowerCase(); let cards=document.querySelectorAll('.card'); cards.forEach(c=>{c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none';}); }
 render();
 </script>
 </body>
