@@ -76,7 +76,7 @@ const CLOUD_NAME = "sdmsi51t";
 const PRESET = "archiviax";
 const CLAVE_ADMIN = "4200archiviaxlatinwow";
 const SUPA_URL = "https://yxfzvogilajdupiktgyt.supabase.co";
-const SUPA_KEY = "sb_publishable_a1vTW1SY3abxVyn2qFDNlA_K_n3xgOc";
+const SUPA_KEY = "sb_publishable_ZT0HfQeZzvRsBhvZyu4rkA_1La570Ca";
 const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'};
 let videoSubidoUrl = "";
 let videos = [];
@@ -84,14 +84,16 @@ let comentariosPorVideo = {};
 async function cargar(){
 try{
 let r = await fetch(SUPA_URL + '/rest/v1/videos?select=*&order=created_at.desc', {headers:H});
+if(!r.ok){ let txt = await r.text(); document.getElementById('estado').innerText = 'Error Supabase videos: ' + r.status + ' ' + txt.slice(0,200); return; }
 videos = await r.json();
 let r2 = await fetch(SUPA_URL + '/rest/v1/comentarios?select=*&order=created_at.asc', {headers:H});
+if(!r2.ok){ let txt2 = await r2.text(); document.getElementById('estado').innerText = 'Error Supabase comentarios: ' + r2.status + ' ' + txt2.slice(0,200); return; }
 let coms = await r2.json();
 comentariosPorVideo = {};
 coms.forEach(c=>{ if(!comentariosPorVideo[c.video_id]) comentariosPorVideo[c.video_id]=[]; comentariosPorVideo[c.video_id].push(c); });
 document.getElementById('estado').style.display='none';
 render();
-}catch(e){ document.getElementById('estado').innerText='❌ No se pudo cargar. Revisá tu internet y recargá la página.'; }
+}catch(e){ document.getElementById('estado').innerText='❌ Error de conexión: ' + e.message; }
 }
 document.getElementById('acepto').onchange=function(){document.getElementById('btnPub').disabled=!this.checked;};
 document.getElementById('archivo').onchange = async function(){
@@ -137,7 +139,8 @@ function reportar(){let r=prompt("¿Por qué reportás este video? 1-No tiene qu
 async function comentarRapido(video_id){
 let input=document.getElementById('input-com-'+video_id); let c=input.value.trim(); if(!c) return;
 let apodo=prompt("Tu apodo:")||"Anónimo";
-await fetch(SUPA_URL + '/rest/v1/comentarios', {method:'POST', headers:H, body: JSON.stringify({video_id: video_id, apodo: apodo, texto: c})});
+let res = await fetch(SUPA_URL + '/rest/v1/comentarios', {method:'POST', headers:H, body: JSON.stringify({video_id: video_id, apodo: apodo, texto: c})});
+if(!res.ok){ alert('No se pudo comentar: ' + res.status + ' ' + (await res.text()).slice(0,200)); return; }
 input.value=""; await cargar(); alert("¡Comentario publicado! Ahora lo ve todo el mundo.");
 }
 async function borrarVideo(id){
@@ -152,7 +155,8 @@ async function publicar(){
 let t=document.getElementById('titulo').value; let d=document.getElementById('desc').value; let a=document.getElementById('apodo').value||"Anónimo";
 let finalUrl = videoSubidoUrl; if(!t){alert("Falta el título");return;} if(!finalUrl){alert("Elegí un video de tu celu");return;}
 document.getElementById('btnPub').innerText="⏳ PUBLICANDO...";
-await fetch(SUPA_URL + '/rest/v1/videos', {method:'POST', headers:H, body: JSON.stringify({titulo:t, apodo:a, descripcion:d, video_url:finalUrl, vistas:0})});
+let res = await fetch(SUPA_URL + '/rest/v1/videos', {method:'POST', headers:H, body: JSON.stringify({titulo:t, apodo:a, descripcion:d, video_url:finalUrl, vistas:0})});
+if(!res.ok){ alert('No se pudo publicar: ' + res.status + ' ' + (await res.text()).slice(0,300)); document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO"; return; }
 document.getElementById('subir').style.display='none'; videoSubidoUrl=""; document.getElementById('btnPub').innerText="✅ PUBLICAR VIDEO";
 await cargar(); alert("¡Publicado! Ahora lo ve todo el mundo.");
 }
