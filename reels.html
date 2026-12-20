@@ -52,12 +52,10 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:h
 </select>
 <a href="/index.html">⬅️ ARCHIVIAX</a>
 </div>
-
 <div id="reel">
 <video id="v" autoplay muted loop playsinline></video>
 <div class="hint" id="hint">⬆️ Deslizá para pasar al siguiente reel</div>
 <div id="sinVideos"><div><h2>⏳ Cargando REELS...</h2><p style="color:#aaa;">Si no hay videos, subí el primero en ARCHIVIAX</p><a href="/index.html" style="color:#00ff41;">Ir a subir video</a></div></div>
-
 <div class="info">
 <b id="titulo"></b>
 <div class="apodo" id="apodo"></div>
@@ -65,7 +63,6 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:h
 <div class="banner-wrap"><div class="banner" id="banner"></div></div>
 <div id="conteo"></div>
 </div>
-
 <div class="side">
 <button onclick="castTV()" title="Transmitir a TV">📺</button>
 <small>TV</small>
@@ -74,7 +71,6 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:h
 <button onclick="compartir()" title="Compartir">↗️</button>
 <small>Compartir</small>
 </div>
-
 <div class="coms" id="panel">
 <h3>💬 <span data-i18n="comentarios">Comentarios</span> - <span data-i18n="ultimo">El último arriba</span></h3>
 <div id="listaCom"></div>
@@ -83,7 +79,6 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:h
 <p style="font-size:11px;color:#888;">Sin robot. Sin bot. Tu comentario aparece al toque y queda arriba.</p>
 </div>
 </div>
-
 <script>
 const SUPA_URL = "https://yxfzvogiladjupikgqyt.supabase.co";
 const SUPA_KEY = "sb_publishable_ZT0HfQeZzvRsBhvZyu4rkA_1La570Ca";
@@ -102,63 +97,39 @@ de:{comentarios:"Kommentare",ultimo:"Letzter oben",sigue:"Video läuft weiter"}
 };
 function cambiarIdioma(l){localStorage.setItem('archiviax_lang',l);document.querySelectorAll('[data-i18n]').forEach(e=>{let k=e.getAttribute('data-i18n');if(TRAD[l]&&TRAD[l][k])e.innerText=TRAD[l][k];});document.getElementById('idioma').value=l;}
 function tiempoHace(f){let s=(Date.now()-new Date(f).getTime())/1000;if(s<60)return"hace ahora mismo";if(s<3600){let m=Math.floor(s/60);return"hace "+m+" minuto"+(m>1?"s":"");}if(s<86400){let h=Math.floor(s/3600);return"hace "+h+" hora"+(h>1?"s":"");}if(s<2592000){let d=Math.floor(s/86400);return"hace "+d+" día"+(d>1?"s":"");}if(s<31536000){let me=Math.floor(s/2592000);return"hace "+me+" mes"+(me>1?"es":"");}let a=Math.floor(s/31536000);return"hace "+a+" año"+(a>1?"s":"");}
-async function cargar(){
-try{
-let r=await fetch(SUPA_URL+'/rest/v1/videos?select=*&order=created_at.desc',{headers:H});
-videos=await r.json();
-if(!videos.length){document.getElementById('sinVideos').style.display='flex';return;}
-mostrar(0);
-setInterval(()=>{renderComs();},30000);
-}catch(e){document.getElementById('sinVideos').style.display='flex';document.getElementById('sinVideos').innerHTML='<div>❌ Error de conexión<br>'+e.message+'</div>';}
-}
-function mostrar(i){
-actual=videos[i];
-let v=document.getElementById('v');
-v.src=actual.video_url; v.muted=false; v.play().catch(()=>{v.muted=true;v.play();});
-document.getElementById('titulo').innerText=actual.titulo||'';
-document.getElementById('apodo').innerText='@'+(actual.apodo||'Anónimo');
-document.getElementById('vistas').innerText='👁️ '+(actual.vistas||0)+' vistas';
-document.getElementById('banner').innerHTML=EMOJIS.map(e=>`<span onclick="reaccionar('${e}')">${e}</span>`).join('');
-cargarComs(); cargarReac();
-}
-async function cargarComs(){
-let r=await fetch(SUPA_URL+`/rest/v1/comentarios?video_id=eq.${actual.id}&select=*&order=created_at.desc`,{headers:H});
-coms=await r.json();
-document.getElementById('numCom').innerText=coms.length;
-renderComs();
-}
-function renderComs(){
-document.getElementById('listaCom').innerHTML=coms.map(c=>`<div class="cmt"><b>${c.apodo||'Anónimo'}</b><span>${c.texto}</span><span>${tiempoHace(c.created_at)}</span></div>`).join('')||'<p style="color:#888;font-size:12px;">Todavía no hay comentarios. Sé el primero.</p>';
-}
-async function cargarReac(){
-let r=await fetch(SUPA_URL+`/rest/v1/reacciones?video_id=eq.${actual.id}&select=*`,{headers:H});
-let d=await r.json(); let c={}; d.forEach(x=>c[x.tipo]=(c[x.tipo]||0)+1);
-document.getElementById('conteo').innerText=Object.entries(c).map(([k,v])=>`${k} ${v}`).join(' • ')||'Sé el primero en reaccionar 👇';
-}
-async function reaccionar(e){
-await fetch(SUPA_URL+'/rest/v1/reacciones',{method:'POST',headers:H,body:JSON.stringify({video_id:actual.id,tipo:e})});
-cargarReac();
-}
-async function enviarCom(){
-let t=document.getElementById('txtCom').value.trim(); if(!t)return;
-let a=prompt("Tu apodo:")||"Anónimo";
-await fetch(SUPA_URL+'/rest/v1/comentarios',{method:'POST',headers:H,body:JSON.stringify({video_id:actual.id,apodo:a,texto:t})});
-document.getElementById('txtCom').value='';
-cargarComs();
-}
+async function cargar(){ try{ let r=await fetch(SUPA_URL+'/rest/v1/videos?select=*&order=created_at.desc',{headers:H}); videos=await r.json(); if(!videos.length){document.getElementById('sinVideos').style.display='flex';return;} mostrar(0); setInterval(()=>{renderComs();},30000); }catch(e){document.getElementById('sinVideos').style.display='flex';document.getElementById('sinVideos').innerHTML='<div>❌ Error de conexión<br>'+e.message+'</div>';} }
+function mostrar(i){ actual=videos[i]; let v=document.getElementById('v'); v.src=actual.video_url; v.muted=false; v.play().catch(()=>{v.muted=true;v.play();}); document.getElementById('titulo').innerText=actual.titulo||''; document.getElementById('apodo').innerText='@'+(actual.apodo||'Anónimo'); document.getElementById('vistas').innerText='👁️ '+(actual.vistas||0)+' vistas'; document.getElementById('banner').innerHTML=EMOJIS.map(e=>`<span onclick="reaccionar('${e}')">${e}</span>`).join(''); cargarComs(); cargarReac(); }
+async function cargarComs(){ let r=await fetch(SUPA_URL+`/rest/v1/comentarios?video_id=eq.${actual.id}&select=*&order=created_at.desc`,{headers:H}); coms=await r.json(); document.getElementById('numCom').innerText=coms.length; renderComs(); }
+function renderComs(){ document.getElementById('listaCom').innerHTML=coms.map(c=>`<div class="cmt"><b>${c.apodo||'Anónimo'}</b><span>${c.texto}</span><span>${tiempoHace(c.created_at)}</span></div>`).join('')||'<p style="color:#888;font-size:12px;">Todavía no hay comentarios. Sé el primero.</p>'; }
+async function cargarReac(){ let r=await fetch(SUPA_URL+`/rest/v1/reacciones?video_id=eq.${actual.id}&select=*`,{headers:H}); let d=await r.json(); let c={}; d.forEach(x=>c[x.tipo]=(c[x.tipo]||0)+1); document.getElementById('conteo').innerText=Object.entries(c).map(([k,v])=>`${k} ${v}`).join(' • ')||'Sé el primero en reaccionar 👇'; }
+async function reaccionar(e){ await fetch(SUPA_URL+'/rest/v1/reacciones',{method:'POST',headers:H,body:JSON.stringify({video_id:actual.id,tipo:e})}); cargarReac(); }
+async function enviarCom(){ let t=document.getElementById('txtCom').value.trim(); if(!t)return; let a=prompt("Tu apodo:")||"Anónimo"; await fetch(SUPA_URL+'/rest/v1/comentarios',{method:'POST',headers:H,body:JSON.stringify({video_id:actual.id,apodo:a,texto:t})}); document.getElementById('txtCom').value=''; cargarComs(); }
 function toggleComs(){let p=document.getElementById('panel'); p.style.display=p.style.display==='flex'?'none':'flex';}
 function compartir(){if(navigator.share){navigator.share({title:'ARCHIVIAX REELS',text:actual.titulo,url:location.href});}else{alert('Copiá el link: '+location.href);}}
-function castTV(){
-let msg="📺 TRANSMITIR A TU TV\n\n1. Asegurate que tu celu y tu TV / TV Box Android estén en el mismo WiFi\n2. En tu celu, abrí el botón de Transmitir / Cast de Android\n3. Elegí tu Smart TV o TV Box\n4. El reel se ve en la tele gigante y vos seguís comentando desde acá\n\n¡Para ver en familia, todos juntos!";
-alert(msg);
+async function castTV(){
+  let v = document.getElementById('v');
+  try{
+    if(v.remotePlayback){
+      await v.remotePlayback.prompt();
+      return;
+    }
+  }catch(e){}
+  try{
+    if(v.webkitShowPlaybackTargetPicker){
+      v.webkitShowPlaybackTargetPicker();
+      return;
+    }
+  }catch(e){}
+  try{
+    if(navigator.presentation){
+      let req = new PresentationRequest([location.href]);
+      await req.start();
+      return;
+    }
+  }catch(e){}
+  alert("Bajá la barra de tu celu > Transmitir / Cast > Elegí tu TV. El reel se ve en la tele y vos seguís comentando acá.");
 }
-let startY=0;
-document.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;},{passive:true});
-document.addEventListener('touchend',e=>{let dy=startY-e.changedTouches[0].clientY; if(dy>50){idx=(idx+1)%videos.length;mostrar(idx);} if(dy<-50){idx=(idx-1+videos.length)%videos.length;mostrar(idx);}}, {passive:true});
-document.addEventListener('wheel',e=>{if(e.deltaY>0){idx=(idx+1)%videos.length;mostrar(idx);}else if(e.deltaY<0){idx=(idx-1+videos.length)%videos.length;mostrar(idx);}});
-document.getElementById('v').addEventListener('click',()=>{let v=document.getElementById('v'); if(v.paused)v.play();else v.pause();});
-cambiarIdioma(localStorage.getItem('archiviax_lang')||'es');
-cargar();
+let startY=0; document.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;},{passive:true}); document.addEventListener('touchend',e=>{let dy=startY-e.changedTouches[0].clientY; if(dy>50){idx=(idx+1)%videos.length;mostrar(idx);} if(dy<-50){idx=(idx-1+videos.length)%videos.length;mostrar(idx);}}, {passive:true}); document.addEventListener('wheel',e=>{if(e.deltaY>0){idx=(idx+1)%videos.length;mostrar(idx);}else if(e.deltaY<0){idx=(idx-1+videos.length)%videos.length;mostrar(idx);}}); document.getElementById('v').addEventListener('click',()=>{let v=document.getElementById('v'); if(v.paused)v.play();else v.pause();}); cambiarIdioma(localStorage.getItem('archiviax_lang')||'es'); cargar();
 </script>
 </body>
 </html>
