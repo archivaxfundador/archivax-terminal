@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CINE - ARCHIVIAX</title>
+<style>
+body{background:#000;color:#fff;font-family:Arial;margin:0;padding:15px}
+h1{text-align:center;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#111;border-radius:12px;overflow:hidden;cursor:pointer}
+.card video{width:100%;height:180px;object-fit:cover;background:#000}
+.card div{padding:10px}
+.card b{font-size:16px}
+.card p{font-size:13px;color:#aaa;margin:5px 0}
+#player{display:none;position:fixed;inset:0;background:#000;z-index:99}
+#player video{width:100%;height:100%}
+#cerrar{position:absolute;top:10px;right:15px;z-index:100;background:red;border:none;color:#fff;font-size:20px;padding:8px 14px;border-radius:50%}
+input,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:none;background:#222;color:#fff;box-sizing:border-box}
+button{background:#e50914;color:#fff;border:none;padding:12px;border-radius:8px;width:100%;font-weight:bold;margin-top:8px}
+a{color:#00ff41;text-decoration:none;font-weight:900}
+</style>
+</head>
+<body>
+
+<a href="/index.html">⬅️ ARCHIVIAX</a>
+<h1>🎬 CINE ARCHIVIAX</h1>
+<p style="text-align:center;color:#aaa">Películas completas, sin censura, sin que te las bajen.</p>
+
+<h3>➕ Subir película</h3>
+<p style="font-size:13px;color:#aaa">1. Subí el archivo a Cloudflare R2, bucket <b>archivax-peliculas</b><br>2. Copiá el link público que te da R2<br>3. Pegalo acá abajo y tocá PUBLICAR</p>
+<input id="titulo" placeholder="Título de la película">
+<textarea id="descripcion" placeholder="¿De qué trata?"></textarea>
+<input id="apodo" placeholder="Tu apodo">
+<input id="url" placeholder="Pegá acá el link de R2, ej: https://pub-...r2.dev/archivo.mp4">
+<button onclick="publicar()">PUBLICAR PELÍCULA</button>
+
+<hr style="border-color:#222;margin:20px 0">
+
+<div id="lista" class="grid">Cargando películas...</div>
+
+<div id="player">
+<button id="cerrar" onclick="cerrar()">X</button>
+<video id="videoPlayer" controls autoplay playsinline></video>
+</div>
+
+<script>
+const SUPA_URL = "https://yxfzvogiladjupikgqyt.supabase.co";
+const SUPA_KEY = "sb_publishable_ZT0HfQeZzvRsBhvZyu4rkA_1La570Ca";
+const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'};
+
+async function cargar(){
+  let r = await fetch(SUPA_URL + "/rest/v1/peliculas?select=*&order=created_at.desc", {headers:H});
+  let pelis = await r.json();
+  let html = "";
+  if(!pelis.length) html = "Todavía no hay películas. ¡Subí la primera!";
+  pelis.forEach(p => {
+    html += `<div class="card" onclick="ver('${p.url}')">
+      <video src="${p.url}" preload="metadata" muted></video>
+      <div><b>${p.titulo || 'Sin título'}</b><p>${p.descripcion || ''}</p><p>👤 ${p.apodo || 'Anónimo'} • 👁️ ${p.vistas || 0}</p></div>
+    </div>`;
+  });
+  document.getElementById("lista").innerHTML = html;
+}
+function ver(url){
+  document.getElementById("player").style.display = "block";
+  let v = document.getElementById("videoPlayer");
+  v.src = url; v.play();
+}
+function cerrar(){
+  let v = document.getElementById("videoPlayer");
+  v.pause(); v.src = "";
+  document.getElementById("player").style.display = "none";
+}
+async function publicar(){
+  let titulo = document.getElementById("titulo").value;
+  let descripcion = document.getElementById("descripcion").value;
+  let apodo = document.getElementById("apodo").value || "Anónimo";
+  let url = document.getElementById("url").value;
+  if(!titulo || !url){ alert("Falta título o link de R2"); return; }
+  await fetch(SUPA_URL + "/rest/v1/peliculas", {
+    method: "POST",
+    headers: H,
+    body: JSON.stringify({ titulo, descripcion, apodo, url, archivo: url })
+  });
+  alert("¡Película publicada!");
+  location.reload();
+}
+cargar();
+</script>
+</body>
+</html>
