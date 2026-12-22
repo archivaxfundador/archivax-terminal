@@ -7,24 +7,24 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
-.top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(0,0,0,.75)}
-.top a{color:#00ff41;text-decoration:none;font-weight:900;font-size:14px}
+.top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(0,0,0,.55);transition:opacity .25s}
+.top a{color:#00ff41;text-decoration:none;font-weight:900;font-size:14px;text-shadow:0 1px 4px #000}
 .top select{background:#000;color:#fff;border:1px solid #00ff41;border-radius:8px;padding:7px;font-size:13px}
 #reel{height:100vh;height:100dvh;width:100vw;position:relative;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #v{width:100%;height:100%;object-fit:cover;background:#000}
-.info{position:absolute;bottom:0;left:0;right:70px;padding:12px 12px 18px;background:linear-gradient(transparent,rgba(0,0,0,.95));z-index:10}
-.info b{font-size:16px;display:block}
-.info .apodo{color:#aaa;font-size:12px;margin:2px 0}
-.info .vistas{color:#00ff41;font-size:13px;font-weight:700}
-.banner-wrap{overflow:hidden;margin-top:8px;white-space:nowrap}
+.info{position:absolute;bottom:52px;left:0;right:60px;padding:8px 12px;background:transparent;z-index:10;pointer-events:none;transition:opacity .25s}
+.info b{font-size:16px;display:block;text-shadow:0 2px 6px #000,0 0 3px #000}
+.info .apodo{color:#eee;font-size:12px;margin:2px 0;text-shadow:0 1px 4px #000}
+.info .vistas{color:#00ff41;font-size:13px;font-weight:700;text-shadow:0 1px 4px #000}
+#conteo{font-size:12px;margin-top:6px;color:#fff;min-height:16px;text-shadow:0 1px 4px #000}
+.banner-wrap{position:absolute;left:0;right:0;bottom:10px;overflow:hidden;white-space:nowrap;z-index:12;pointer-events:none;transition:opacity .25s}
 .banner{display:inline-flex;gap:8px;animation:corre 14s linear infinite;font-size:22px}
 @keyframes corre{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
-.banner span{cursor:pointer;background:#222;border:1px solid #444;border-radius:20px;padding:5px 10px;flex-shrink:0}
+.banner span{cursor:pointer;background:rgba(20,20,20,.55);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:5px 10px;flex-shrink:0;pointer-events:auto}
 .banner span:active{background:#00ff41}
-#conteo{font-size:12px;margin-top:7px;color:#fff;min-height:16px}
-.side{position:absolute;right:10px;bottom:110px;display:flex;flex-direction:column;gap:12px;align-items:center;z-index:15}
-.side button{background:rgba(34,34,34,.9);color:#fff;border:1px solid #555;border-radius:50px;width:54px;height:54px;font-size:22px;cursor:pointer}
-.side small{font-size:11px;color:#fff;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:10px}
+.side{position:absolute;right:10px;bottom:110px;display:flex;flex-direction:column;gap:10px;align-items:center;z-index:15;transition:opacity .25s}
+.side button{background:rgba(34,34,34,.75);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:50px;width:42px;height:42px;font-size:18px;cursor:pointer}
+.side small{font-size:10px;color:#fff;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:10px}
 .coms{position:absolute;top:0;right:0;bottom:0;width:88%;max-width:380px;background:#111;display:none;flex-direction:column;padding:12px;overflow-y:auto;z-index:25;border-left:1px solid #333}
 .coms h3{color:#00ff41;font-size:15px;margin:0 0 10px}
 .cmt{background:#1a1a1a;border-radius:10px;padding:9px 10px;margin:7px 0;font-size:13px;line-height:1.4}
@@ -35,7 +35,8 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:h
 .com-box button{background:#00ff41;border:0;border-radius:8px;padding:11px 14px;font-weight:900;cursor:pointer}
 .cerrar{margin-top:10px;background:#222;color:#fff;border:1px solid #444;padding:11px;border-radius:8px;cursor:pointer;width:100%}
 #sinVideos{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:5}
-.hint{position:absolute;top:60px;left:0;right:0;text-align:center;color:#aaa;font-size:12px;z-index:10;pointer-events:none}
+.hint{position:absolute;top:60px;left:0;right:0;text-align:center;color:#ddd;font-size:12px;z-index:10;pointer-events:none;text-shadow:0 1px 4px #000;transition:opacity .25s}
+body.oculto .top, body.oculto .info, body.oculto .side, body.oculto .banner-wrap, body.oculto .hint{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -60,18 +61,16 @@ body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:h
 <b id="titulo"></b>
 <div class="apodo" id="apodo"></div>
 <div class="vistas" id="vistas"></div>
-<div class="banner-wrap"><div class="banner" id="banner"></div></div>
 <div id="conteo"></div>
 </div>
+<div class="banner-wrap"><div class="banner" id="banner"></div></div>
 <div class="side">
-<button onclick="castTV()" title="Transmitir a TV">📺</button>
-<small>TV</small>
-<button onclick="toggleComs()" title="Comentarios">💬</button>
+<button onclick="toggleComs();event.stopPropagation()" title="Comentarios">💬</button>
 <small id="numCom">0</small>
-<button onclick="compartir()" title="Compartir">↗️</button>
+<button onclick="compartir();event.stopPropagation()" title="Compartir">↗️</button>
 <small>Compartir</small>
 </div>
-<div class="coms" id="panel">
+<div class="coms" id="panel" onclick="event.stopPropagation()">
 <h3>💬 <span data-i18n="comentarios">Comentarios</span> - <span data-i18n="ultimo">El último arriba</span></h3>
 <div id="listaCom"></div>
 <div class="com-box"><input id="txtCom" placeholder="Escribí tu comentario..."><button onclick="enviarCom()">Enviar</button></div>
@@ -98,7 +97,7 @@ de:{comentarios:"Kommentare",ultimo:"Letzter oben",sigue:"Video läuft weiter"}
 function cambiarIdioma(l){localStorage.setItem('archiviax_lang',l);document.querySelectorAll('[data-i18n]').forEach(e=>{let k=e.getAttribute('data-i18n');if(TRAD[l]&&TRAD[l][k])e.innerText=TRAD[l][k];});document.getElementById('idioma').value=l;}
 function tiempoHace(f){let s=(Date.now()-new Date(f).getTime())/1000;if(s<60)return"hace ahora mismo";if(s<3600){let m=Math.floor(s/60);return"hace "+m+" minuto"+(m>1?"s":"");}if(s<86400){let h=Math.floor(s/3600);return"hace "+h+" hora"+(h>1?"s":"");}if(s<2592000){let d=Math.floor(s/86400);return"hace "+d+" día"+(d>1?"s":"");}if(s<31536000){let me=Math.floor(s/2592000);return"hace "+me+" mes"+(me>1?"es":"");}let a=Math.floor(s/31536000);return"hace "+a+" año"+(a>1?"s":"");}
 async function cargar(){ try{ let r=await fetch(SUPA_URL+'/rest/v1/videos?select=*&order=created_at.desc',{headers:H}); videos=await r.json(); if(!videos.length){document.getElementById('sinVideos').style.display='flex';return;} mostrar(0); setInterval(()=>{renderComs();},30000); }catch(e){document.getElementById('sinVideos').style.display='flex';document.getElementById('sinVideos').innerHTML='<div>❌ Error de conexión<br>'+e.message+'</div>';} }
-function mostrar(i){ actual=videos[i]; let v=document.getElementById('v'); v.src=actual.video_url; v.muted=false; v.play().catch(()=>{v.muted=true;v.play();}); document.getElementById('titulo').innerText=actual.titulo||''; document.getElementById('apodo').innerText='@'+(actual.apodo||'Anónimo'); document.getElementById('vistas').innerText='👁️ '+(actual.vistas||0)+' vistas'; document.getElementById('banner').innerHTML=EMOJIS.map(e=>`<span onclick="reaccionar('${e}')">${e}</span>`).join(''); cargarComs(); cargarReac(); }
+function mostrar(i){ actual=videos[i]; let v=document.getElementById('v'); v.src=actual.video_url; v.muted=false; v.play().catch(()=>{v.muted=true;v.play();}); document.getElementById('titulo').innerText=actual.titulo||''; document.getElementById('apodo').innerText='@'+(actual.apodo||'Anónimo'); document.getElementById('vistas').innerText='👁️ '+(actual.vistas||0)+' vistas'; document.getElementById('banner').innerHTML=EMOJIS.map(e=>`<span onclick="event.stopPropagation();reaccionar('${e}')">${e}</span>`).join(''); cargarComs(); cargarReac(); }
 async function cargarComs(){ let r=await fetch(SUPA_URL+`/rest/v1/comentarios?video_id=eq.${actual.id}&select=*&order=created_at.desc`,{headers:H}); coms=await r.json(); document.getElementById('numCom').innerText=coms.length; renderComs(); }
 function renderComs(){ document.getElementById('listaCom').innerHTML=coms.map(c=>`<div class="cmt"><b>${c.apodo||'Anónimo'}</b><span>${c.texto}</span><span>${tiempoHace(c.created_at)}</span></div>`).join('')||'<p style="color:#888;font-size:12px;">Todavía no hay comentarios. Sé el primero.</p>'; }
 async function cargarReac(){ let r=await fetch(SUPA_URL+`/rest/v1/reacciones?video_id=eq.${actual.id}&select=*`,{headers:H}); let d=await r.json(); let c={}; d.forEach(x=>c[x.tipo]=(c[x.tipo]||0)+1); document.getElementById('conteo').innerText=Object.entries(c).map(([k,v])=>`${k} ${v}`).join(' • ')||'Sé el primero en reaccionar 👇'; }
@@ -106,30 +105,23 @@ async function reaccionar(e){ await fetch(SUPA_URL+'/rest/v1/reacciones',{method
 async function enviarCom(){ let t=document.getElementById('txtCom').value.trim(); if(!t)return; let a=prompt("Tu apodo:")||"Anónimo"; await fetch(SUPA_URL+'/rest/v1/comentarios',{method:'POST',headers:H,body:JSON.stringify({video_id:actual.id,apodo:a,texto:t})}); document.getElementById('txtCom').value=''; cargarComs(); }
 function toggleComs(){let p=document.getElementById('panel'); p.style.display=p.style.display==='flex'?'none':'flex';}
 function compartir(){if(navigator.share){navigator.share({title:'ARCHIVIAX REELS',text:actual.titulo,url:location.href});}else{alert('Copiá el link: '+location.href);}}
-async function castTV(){
-  let v = document.getElementById('v');
-  try{
-    if(v.remotePlayback){
-      await v.remotePlayback.prompt();
-      return;
-    }
-  }catch(e){}
-  try{
-    if(v.webkitShowPlaybackTargetPicker){
-      v.webkitShowPlaybackTargetPicker();
-      return;
-    }
-  }catch(e){}
-  try{
-    if(navigator.presentation){
-      let req = new PresentationRequest([location.href]);
-      await req.start();
-      return;
-    }
-  }catch(e){}
-  alert("Bajá la barra de tu celu > Transmitir / Cast > Elegí tu TV. El reel se ve en la tele y vos seguís comentando acá.");
-}
-let startY=0; document.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;},{passive:true}); document.addEventListener('touchend',e=>{let dy=startY-e.changedTouches[0].clientY; if(dy>50){idx=(idx+1)%videos.length;mostrar(idx);} if(dy<-50){idx=(idx-1+videos.length)%videos.length;mostrar(idx);}}, {passive:true}); document.addEventListener('wheel',e=>{if(e.deltaY>0){idx=(idx+1)%videos.length;mostrar(idx);}else if(e.deltaY<0){idx=(idx-1+videos.length)%videos.length;mostrar(idx);}}); document.getElementById('v').addEventListener('click',()=>{let v=document.getElementById('v'); if(v.paused)v.play();else v.pause();}); cambiarIdioma(localStorage.getItem('archiviax_lang')||'es'); cargar();
+function toggleUI(){ document.body.classList.toggle('oculto'); }
+let startY=0, startX=0, fueSwipe=false;
+document.addEventListener('touchstart',e=>{startY=e.touches[0].clientY; startX=e.touches[0].clientX; fueSwipe=false;},{passive:true});
+document.addEventListener('touchmove',e=>{ if(Math.abs(e.touches[0].clientY-startY)>10 || Math.abs(e.touches[0].clientX-startX)>10) fueSwipe=true; },{passive:true});
+document.addEventListener('touchend',e=>{
+  let dy=startY-e.changedTouches[0].clientY;
+  if(dy>50){idx=(idx+1)%videos.length;mostrar(idx);return;}
+  if(dy<-50){idx=(idx-1+videos.length)%videos.length;mostrar(idx);return;}
+  if(!fueSwipe){
+    let p=document.getElementById('panel');
+    if(p.style.display==='flex') return;
+    toggleUI();
+  }
+},{passive:true});
+document.addEventListener('wheel',e=>{if(e.deltaY>0){idx=(idx+1)%videos.length;mostrar(idx);}else if(e.deltaY<0){idx=(idx-1+videos.length)%videos.length;mostrar(idx);}});
+document.getElementById('v').addEventListener('click',()=>{ let p=document.getElementById('panel'); if(p.style.display==='flex') return; toggleUI(); });
+cambiarIdioma(localStorage.getItem('archiviax_lang')||'es'); cargar();
 </script>
 </body>
 </html>
