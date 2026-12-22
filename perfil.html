@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PERFIL - ARCHIVIAX</title>
+<style>
+body{margin:0;font-family:Arial;background:#000;color:#fff;padding:0}
+a{color:#00ff41;text-decoration:none;font-weight:900}
+.top{padding:12px;text-align:center}
+.portada{height:180px;background:#222;background-size:cover;background-position:center;position:relative}
+.fotoPerfil{width:110px;height:110px;border-radius:50%;border:4px solid #00ff41;object-fit:cover;position:absolute;bottom:-45px;left:15px;background:#111}
+.info{padding:55px 15px 10px}
+input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #333;background:#111;color:#fff;box-sizing:border-box}
+button{background:#00ff41;color:#000;border:0;padding:13px;border-radius:10px;width:100%;font-weight:900;margin-top:8px;cursor:pointer}
+button.red{background:#e50914;color:#fff}
+.card{background:rgba(0,0,0,.55);border:1px solid #333;border-radius:14px;margin:12px;padding:12px}
+.card img{width:100%;border-radius:10px}
+.card video{width:100%;border-radius:10px}
+.musica{background:#111;border:1px solid #00ff41;border-radius:12px;padding:12px;text-align:center;margin:12px}
+audio{width:100%}
+.comentario{background:#1a1a1a;border-radius:8px;padding:8px;margin:6px 0;font-size:13px}
+.btn-sub{display:block;margin:10px 15px;background:#ff0000;color:#fff;text-align:center;padding:14px;border-radius:12px;font-weight:900;font-size:16px;text-decoration:none}
+.btn-reels{display:block;margin:0 15px 10px;background:#00ff41;color:#000;text-align:center;padding:14px;border-radius:12px;font-weight:900;font-size:16px;text-decoration:none}
+.btn-pelis{display:block;margin:0 15px 10px;background:#e50914;color:#fff;text-align:center;padding:14px;border-radius:12px;font-weight:900;font-size:16px;text-decoration:none}
+.btn-buzz{display:block;margin:0 15px 10px;background:#ffcc00;color:#000;text-align:center;padding:14px;border-radius:12px;font-weight:900;font-size:16px;text-decoration:none}
+.reactions{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
+.reactions button{background:#222;color:#fff;border:1px solid #333;border-radius:20px;padding:7px 10px;font-size:12px;width:auto;margin:0}
+.reactions button.activo{background:#00ff41;color:#000;font-weight:900}
+.actions{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 0}
+.report{background:transparent;border:1px solid #555;color:#aaa;border-radius:8px;padding:6px 10px;font-size:12px;width:auto}
+.borrar{background:transparent;border:1px solid #333;color:#777;border-radius:8px;padding:6px 10px;font-size:12px;width:auto}
+.vistas{color:#00ff41;font-size:13px;font-weight:700}
+.dona{background:#111;border:1px solid #ffcc00;border-radius:12px;margin:15px;padding:14px;text-align:center}
+.dona b{color:#ffcc00}
+</style></head>
+<body id="body">
+<div class="top"><a href="/index.html">⬅️ ARCHIVIAX</a></div>
+<a class="btn-sub" href="/index.html">🔴 SUBIR VIDEO</a>
+<a class="btn-reels" href="/reels.html">▶️ VER REELS</a>
+<a class="btn-pelis" href="/películas.html">🎬 VER PELÍCULAS</a>
+<a class="btn-buzz" href="/messenger.html">⚡ ENTRAR A BUZZAX</a>
+
+<div id="crear" style="padding:15px;display:none">
+<h1>👤 CREÁ TU PERFIL ARCHIVIAX</h1>
+<p>Sin loguearse. Sin mail obligatorio. Tu casita dentro de ARCHIVIAX.</p>
+<input id="n_apodo" placeholder="Tu apodo único, ej: Leo">
+<input id="n_pass" type="password" placeholder="Contraseña que vos elijas - Mínimo 8, letra + número, ej: LeoCapo88">
+<input id="n_secreta" placeholder="Palabra secreta para recuperar, ej: mi perro Firulais">
+<input id="n_email" placeholder="📧 Email SOLO para recuperar si perdés todo (opcional, nadie lo ve)">
+<input id="n_bio" placeholder="Contanos de vos...">
+<button onclick="crearPerfil()">✅ CREAR MI PERFIL</button>
+<p style="font-size:12px;color:#aaa">Tu email nunca se muestra. Solo sirve para mandarte el link de recupero de 30 minutos si perdés todo.</p>
+</div>
+
+<div id="ver" style="display:none">
+<div class="portada" id="portada"><img id="imgPerfil" class="fotoPerfil" src=""></div>
+<div class="info">
+<h1 id="v_apodo" style="margin:5px 0">Apodo</h1>
+<p id="v_bio"></p>
+<p>🔗 Compartí tu perfil: <span id="linkPerfil" style="color:#00ff41"></span></p>
+<button onclick="copiarLink()" style="background:#333;color:#fff">📋 COPIAR LINK DE MI PERFIL</button>
+<button onclick="compartirPerfil()" style="background:#25D366;color:#000">↗️ LO MANDO AL GRUPO</button>
+<div id="btnEditar" style="display:none"><button onclick="mostrarEditar()">✏️ EDITAR MI PERFIL</button></div>
+
+<div class="musica" id="musicaBox" style="display:none">
+<b>🎵 MI MÚSICA</b><br>
+<audio id="audioMusica" controls></audio><br>
+<a id="linkMusica" href="#" target="_blank">▶️ ESCUCHÁ MI MÚSICA EN SU PÁGINA</a>
+</div>
+
+<div id="editar" style="display:none" class="card">
+<h3>✏️ EDITAR MI PERFIL</h3>
+<input id="e_pass" type="password" placeholder="Tu contraseña para editar">
+<p>Foto de perfil:</p><input type="file" id="f_perfil" accept="image/*">
+<p>Foto de portada:</p><input type="file" id="f_portada" accept="image/*">
+<label>Color de fondo:</label><input type="color" id="e_fondo" value="#000000">
+<label>Color de letras:</label><input type="color" id="e_letras" value="#ffffff">
+<input id="e_musica" placeholder="Link de tu música / radio (NO YouTube), ej: https://.../musica.mp3">
+<textarea id="e_bio" placeholder="Tu bio..."></textarea>
+<button onclick="guardarEdicion()">💾 GUARDAR CAMBIOS</button>
+</div>
+
+<div class="card">
+<h3>📝 PUBLICAR EN MI PERFIL</h3>
+<input id="p_pass" type="password" placeholder="Tu contraseña">
+<textarea id="p_texto" placeholder="¿Qué pensás? ¿Qué hacés? ¿Qué querés decir?"></textarea>
+<input type="file" id="p_foto" accept="image/*">
+<input type="file" id="p_video" accept="video/*">
+<button onclick="publicar()">🚀 PUBLICAR</button>
+<p style="font-size:12px;color:#aaa">Si subís video acá, pasa solo a la principal + REELS. NO pasa a películas.</p>
+</div>
+
+<h3 style="padding:0 15px">📸 Mi muro</h3>
+<div id="muro"></div>
+
+<h3 style="padding:0 15px">💬 Comentarios del perfil - Todos pueden comentar</h3>
+<div id="comentarios" style="padding:0 15px"></div>
+<div style="padding:0 15px"><input id="c_apodo" placeholder="Tu apodo"><input id="c_texto" placeholder="Escribí tu comentario..."><button onclick="comentar()">💬 COMENTAR</button></div>
+
+<div class="dona"><b>❤️ AYUDANOS A MANTENER ARCHIVIAX SIN PUBLICIDAD</b><p style="font-size:13px;">🇦🇷 Alias: <b>archiviax.nx</b><br>🌍 PayPal: <a href="https://paypal.me/Vnetadejuegos">paypal.me/Vnetadejuegos</a></p></div>
+</div>
+</div>
+
+<script>
+const SUPA_URL="https://yxfzvogiladjupikgqyt.supabase.co";
+const SUPA_KEY="sb_publishable_ZT0HfQeZzvRsBhvZyu4rkA_1La570Ca";
+const H={'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'};
+const CLOUD_NAME="sdmsi51t"; const PRESET="archiviax";
+const CLAVE_ADMIN="TU_CLAVE_ADMIN_QUE_YA_TENIAS";
+let PERFIL=null; let REACS={};
+const params=new URLSearchParams(location.search);
+let apodoURL=params.get('apodo');
+async function sha(t){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function esPassBuena(p){return p.length>=8 && /[a-zA-Z]/.test(p) && /[0-9]/.test(p);}
+async function init(){
+  if(!apodoURL){document.getElementById('crear').style.display='block';return;}
+  let r=await fetch(`${SUPA_URL}/rest/v1/perfiles?apodo=eq.${encodeURIComponent(apodoURL)}&select=*`,{headers:H});
+  let arr=await r.json();
+  if(!arr.length){document.getElementById('crear').style.display='block';document.getElementById('n_apodo').value=apodoURL;alert('Ese perfil no existe, crealo vos!');return;}
+  PERFIL=arr[0];
+  document.getElementById('ver').style.display='block';
+  document.getElementById('body').style.background=PERFIL.color_fondo||'#000';
+  document.getElementById('body').style.color=PERFIL.color_letras||'#fff';
+  document.getElementById('v_apodo').textContent='👤 '+PERFIL.apodo;
+  document.getElementById('v_bio').textContent=PERFIL.bio||'';
+  document.getElementById('imgPerfil').src=PERFIL.foto_perfil||'https://via.placeholder.com/150';
+  document.getElementById('portada').style.backgroundImage=PERFIL.foto_portada?`url(${PERFIL.foto_portada})`:'';
+  document.getElementById('linkPerfil').textContent=location.origin+'/perfil.html?apodo='+PERFIL.apodo;
+  if(localStorage.getItem('archiviax_apodo')===PERFIL.apodo) document.getElementById('btnEditar').style.display='block';
+  if(PERFIL.musica_link){
+    document.getElementById('musicaBox').style.display='block';
+    if(PERFIL.musica_link.includes('.mp3')||PERFIL.musica_link.includes('stream')||PERFIL.musica_link.includes('.aac')) document.getElementById('audioMusica').src=PERFIL.musica_link;
+    document.getElementById('linkMusica').href=PERFIL.musica_link;
+  }
+  cargarMuro(); cargarComentarios();
+}
+function copiarLink(){navigator.clipboard.writeText(location.origin+'/perfil.html?apodo='+PERFIL.apodo);alert('Link copiado! Compartilo donde quieras.');}
+function compartirPerfil(){if(navigator.share){navigator.share({title:'Perfil '+PERFIL.apodo+' en ARCHIVIAX',text:'Mirá mi perfil en ARCHIVIAX',url:location.href});}else{copiarLink();}}
+function mostrarEditar(){document.getElementById('editar').style.display='block';document.getElementById('e_fondo').value=PERFIL.color_fondo||'#000000';document.getElementById('e_letras').value=PERFIL.color_letras||'#ffffff';document.getElementById('e_bio').value=PERFIL.bio||'';document.getElementById('e_musica').value=PERFIL.musica_link||'';}
+async function crearPerfil(){
+  let apodo=document.getElementById('n_apodo').value.trim();
+  let pass=document.getElementById('n_pass').value;
+  let secreta=document.getElementById('n_secreta').value.trim();
+  let email=document.getElementById('n_email').value.trim();
+  let bio=document.getElementById('n_bio').value;
+  if(!apodo||!pass||!secreta) return alert('Falta apodo, contraseña o palabra secreta');
+  if(!esPassBuena(pass)) return alert('Contraseña débil! Mínimo 8, con letra + número. Ej: LeoCapo88');
+  let hash=await sha(pass);
+  let res=await fetch(SUPA_URL+'/rest/v1/perfiles',{method:'POST',headers:H,body:JSON.stringify({apodo,clave:hash,palabra_secreta:secreta,email_recupero:email,bio})});
+  if(!res.ok) return alert('Ese apodo ya existe! Elegí otro.');
+  localStorage.setItem('archiviax_apodo',apodo);
+  alert('¡Perfil creado!'); location.href='/perfil.html?apodo='+encodeURIComponent(apodo);
+}
+async function subirImagen(file){let f=new FormData();f.append('file',file);f.append('upload_preset',PRESET);let r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,{method:'POST',body:f});let d=await r.json();return d.secure_url;}
+async function subirVideo(file){let f=new FormData();f.append('file',file);f.append('upload_preset',PRESET);f.append('resource_type','video');let r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`,{method:'POST',body:f});let d=await r.json();return d.secure_url;}
+async function guardarEdicion(){
+  let pass=document.getElementById('e_pass').value;
+  if(await sha(pass)!==PERFIL.clave) return alert('Contraseña incorrecta');
+  let upd={color_fondo:document.getElementById('e_fondo').value,color_letras:document.getElementById('e_letras').value,musica_link:document.getElementById('e_musica').value,bio:document.getElementById('e_bio').value};
+  let fp=document.getElementById('f_perfil').files[0]; if(fp) upd.foto_perfil=await subirImagen(fp);
+  let fo=document.getElementById('f_portada').files[0]; if(fo) upd.foto_portada=await subirImagen(fo);
+  await fetch(`${SUPA_URL}/rest/v1/perfiles?apodo=eq.${encodeURIComponent(PERFIL.apodo)}`,{method:'PATCH',headers:H,body:JSON.stringify(upd)});
+  alert('¡Guardado!'); location.reload();
+}
+async function publicar(){
+  let pass=document.getElementById('p_pass').value;
+  if(await sha(pass)!==PERFIL.clave) return alert('Contraseña incorrecta, solo el dueño publica en su perfil');
+  let texto=document.getElementById('p_texto').value;
+  let foto=''; let video_url='';
+  let ff=document.getElementById('p_foto').files[0]; if(ff) foto=await subirImagen(ff);
+  let fv=document.getElementById('p_video').files[0]; if(fv) video_url=await subirVideo(fv);
+  await fetch(SUPA_URL+'/rest/v1/publicaciones_perfil',{method:'POST',headers:H,body:JSON.stringify({apodo:PERFIL.apodo,texto,foto,video_url})});
+  if(video_url){ await fetch(SUPA_URL+'/rest/v1/videos',{method:'POST',headers:H,body:JSON.stringify({titulo:texto||'Video de '+PERFIL.apodo,apodo:PERFIL.apodo,descripcion:texto,video_url,vistas:0})}); }
+  alert('¡Publicado!'); location.reload();
+}
+function contar(id,tipo){return REACS[id+'|'+tipo]||0;}
+async function cargarMuro(){
+  let rr=await fetch(SUPA_URL+'/rest/v1/reacciones_perfil?select=*',{headers:H}); let reacs=await rr.json(); REACS={}; reacs.forEach(x=>{let k=x.publicacion_id+'|'+x.tipo; REACS[k]=(REACS[k]||0)+1;});
+  let r=await fetch(`${SUPA_URL}/rest/v1/publicaciones_perfil?apodo=eq.${encodeURIComponent(PERFIL.apodo)}&order=created_at.desc`,{headers:H});
+  let pubs=await r.json();
+  document.getElementById('muro').innerHTML=pubs.map(p=>`<div class="card"><p>${p.texto||''}</p>${p.foto?`<img src="${p.foto}">`:''}${p.video_url?`<video src="${p.video_url}" controls></video>`:''}<div class="vistas">👁️ ${p.vistas||0} reproducciones</div>
+  <div class="reactions">
+  <button onclick="reaccionar(${p.id},'BANCO')">🔥 BANCO ${contar(p.id,'BANCO')? '('+contar(p.id,'BANCO')+')':''}</button>
+  <button onclick="reaccionar(${p.id},'RISA')">😂 ME MATÓ ${contar(p.id,'RISA')? '('+contar(p.id,'RISA')+')':''}</button>
+  <button onclick="reaccionar(${p.id},'MONTON')">🤯 ES UN MONTÓN ${contar(p.id,'MONTON')? '('+contar(p.id,'MONTON')+')':''}</button>
+  <button onclick="reaccionar(${p.id},'LLEGO')">❤️ ME LLEGÓ ${contar(p.id,'LLEGO')? '('+contar(p.id,'LLEGO')+')':''}</button>
+  <button onclick="reaccionar(${p.id},'CAGADA')">💩 UNA CAGADA ${contar(p.id,'CAGADA')? '('+contar(p.id,'CAGADA')+')':''}</button>
+  <button onclick="compartirPub('${p.texto||'Mirá esto en ARCHIVIAX'}')">↗️ LO MANDO AL GRUPO</button>
+  </div>
+  <div class="actions"><button class="report" onclick="reportar()">⚠️ REPORTAR</button><button class="borrar" onclick="borrarPub(${p.id})">🗑️ BORRAR</button></div>
+  <small>${new Date(p.created_at).toLocaleString('es-AR')}</small></div>`).join('')||'<p style="padding:0 15px">Todavía no publicó nada.</p>';
+}
+async function reaccionar(id,tipo){await fetch(SUPA_URL+'/rest/v1/reacciones_perfil',{method:'POST',headers:H,body:JSON.stringify({publicacion_id:id,tipo})}); cargarMuro();}
+function compartirPub(t){if(navigator.share){navigator.share({title:'ARCHIVIAX',text:t,url:location.href});}else{alert('Copiá el link: '+location.href);}}
+function reportar(){let r=prompt("¿Por qué reportás? 1-No tiene que ver 2-Porno 3-Violencia 4-Datos 5-Acoso"); if(r) alert("Gracias. Lo revisamos nosotros.");}
+async function borrarPub(id){let clave=prompt("🔒 Solo el admin puede borrar. Poné la clave máster:"); if(clave!==CLAVE_ADMIN){alert("❌ Clave incorrecta.");return;} if(!confirm("¿Borrar esta publicación?")) return; await fetch(SUPA_URL+'/rest/v1/reacciones_perfil?publicacion_id=eq.'+id,{method:'DELETE',headers:H}); await fetch(SUPA_URL+'/rest/v1/publicaciones_perfil?id=eq.'+id,{method:'DELETE',headers:H}); cargarMuro();}
+async function cargarComentarios(){
+  let r=await fetch(`${SUPA_URL}/rest/v1/comentarios_perfil?apodo_perfil=eq.${encodeURIComponent(PERFIL.apodo)}&order=created_at.desc`,{headers:H});
+  let cs=await r.json();
+  document.getElementById('comentarios').innerHTML=cs.map(c=>`<div class="comentario"><b>${c.apodo_comenta}</b> ${c.texto}</div>`).join('')||'<p>Sin comentarios todavía.</p>';
+}
+async function comentar(){
+  let a=document.getElementById('c_apodo').value||'Anónimo';
+  let t=document.getElementById('c_texto').value; if(!t) return;
+  await fetch(SUPA_URL+'/rest/v1/comentarios_perfil',{method:'POST',headers:H,body:JSON.stringify({apodo_perfil:PERFIL.apodo,apodo_comenta:a,texto:t})});
+  cargarComentarios(); document.getElementById('c_texto').value='';
+}
+init();
+</script></body></html>
