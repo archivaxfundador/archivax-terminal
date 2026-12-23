@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BUZZAX - ARCHIVIAX</title>
+<style>
+body{margin:0;font-family:Arial;background:#000;color:#fff}
+.top{background:#000;padding:10px;text-align:center;border-bottom:2px solid #00ff41}
+.top b{font-size:24px;letter-spacing:3px;color:#00ff41}
+.top span{color:#ffcc00;font-size:13px}
+.btn-volver{display:block;margin:10px;background:#333;color:#fff;text-align:center;padding:10px;border-radius:10px;text-decoration:none}
+.chat-fondo{
+  background-image:url('https://upload.wikimedia.org/wikipedia/en/2/27/Bliss_%28Windows_XP%29.png');
+  background-size:cover;background-position:center;
+  min-height:520px;padding:10px;
+}
+.contactos{background:rgba(0,0,0,.75);border:1px solid #00ff41;border-radius:12px;padding:10px;margin-bottom:10px}
+.contacto{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #222;cursor:pointer}
+.contacto img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #00ff41}
+.punto{width:10px;height:10px;background:#00ff41;border-radius:50%;display:inline-block}
+.chat-box{background:rgba(0,0,0,.78);border:1px solid #00ff41;border-radius:12px;padding:10px;min-height:300px;max-height:380px;overflow-y:auto}
+.msg{background:#1a1a1a;border-radius:10px;padding:8px 10px;margin:6px 0}
+.msg b{color:#00ff41;cursor:pointer}
+.msg.privado{background:#3a2a00;border:1px solid #ffcc00}
+.msg.zumbido{background:#5a0000;border:1px solid #ff0000;text-align:center;font-weight:900}
+.escribiendo{color:#00ff41;font-size:12px;font-style:italic}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;box-sizing:border-box}
+button{background:#00ff41;color:#000;border:0;padding:12px;border-radius:10px;width:100%;font-weight:900;margin-top:8px;cursor:pointer}
+button.buzz{background:#ff0000;color:#fff;font-size:18px;padding:16px}
+button.priv{background:#ffcc00;color:#000}
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);align-items:center;justify-content:center}
+.modal div{background:#111;border:2px solid #00ff41;border-radius:14px;padding:20px;width:85%;max-width:320px;text-align:center}
+</style></head>
+<body>
+<div class="top"><b>⚡ BUZZAX</b><br><span>El Messenger que nunca murió - ARCHIVIAX</span></div>
+<a class="btn-volver" href="/index.html">⬅️ Volver a ARCHIVIAX</a>
+<a class="btn-volver" href="/perfil.html" style="background:#00ff41;color:#000">👤 Mi Perfil</a>
+
+<div class="chat-fondo">
+<div class="contactos">
+<b>🟢 En línea - Tocá un apodo para ver opciones</b>
+<div id="listaContactos">Cargando...</div>
+<p style="font-size:12px;color:#aaa">Tu apodo en BUZZAX: <b id="miApodo" style="color:#00ff41">Anónimo</b> <a href="#" onclick="cambiarApodo();return false" style="color:#ffcc00">Cambiar</a></p>
+</div>
+
+<div class="chat-box" id="chatBox"></div>
+<p class="escribiendo" id="escribiendo"></p>
+
+<input id="texto" placeholder="Escribí tu mensaje..." oninput="estoyEscribiendo()">
+<button onclick="enviar()">➡️ ENVIAR - TUC</button>
+<button class="buzz" onclick="mandarZumbido()">📳 ¡BUZZ! ZUMBIDO</button>
+<button class="priv" id="btnPrivado" onclick="volverComunidad()" style="display:none">⬅️ Volver al chat de Comunidad</button>
+<p style="font-size:12px;color:#fff;text-shadow:1px 1px 2px #000;text-align:center">🔊 Subí el volumen, suena como el MSN clásico</p>
+</div>
+
+<div class="modal" id="modal"><div>
+<h3 id="modalNombre">Leo</h3>
+<button onclick="verPerfil()">👤 VER SU PERFIL</button>
+<button onclick="mensajePrivado()" style="background:#ffcc00">💬 MENSAJE PRIVADO</button>
+<button onclick="cerrarModal()" style="background:#333;color:#fff">Cerrar</button>
+</div></div>
+
+<script>
+const SUPA_URL="https://yxfzvogiladjupikgqyt.supabase.co";
+const SUPA_KEY="sb_publishable_ZT0HfQeZzvRsBhvZyu4rkA_1La570Ca";
+const H={'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'};
+let MI_APODO=localStorage.getItem('archiviax_apodo')||localStorage.getItem('buzzax_apodo')||'Anónimo';
+let DESTINO='COMUNIDAD';
+let APODO_SELECCIONADO='';
+let ultimoId=0;
+
+function cambiarApodo(){let n=prompt('Tu apodo en BUZZAX:',MI_APODO); if(n){MI_APODO=n; localStorage.setItem('buzzax_apodo',n); document.getElementById('miApodo').textContent=n;}}
+document.getElementById('miApodo').textContent=MI_APODO;
+
+// SONIDO MSN CLÁSICO con Web Audio - sin archivo externo
+function sonidoMSN(tipo){
+  try{
+    let ctx=new (window.AudioContext||window.webkitAudioContext)();
+    let t=ctx.currentTime;
+    if(tipo==='enviar'){
+      // TUC
+      let o=ctx.createOscillator(); o.frequency.setValueAtTime(900,t); o.connect(ctx.destination); o.start(t); o.stop(t+0.08);
+    } else if(tipo==='recibir'){
+      // DING-DONG clásico
+      let o1=ctx.createOscillator(); o1.frequency.setValueAtTime(880,t); o1.connect(ctx.destination); o1.start(t); o1.stop(t+0.15);
+      let o2=ctx.createOscillator(); o2.frequency.setValueAtTime(660,t+0.15); o2.connect(ctx.destination); o2.start(t+0.15); o2.stop(t+0.35);
+    } else if(tipo==='zumbido'){
+      // BZZZZ
+      let o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(120,t); o.connect(ctx.destination); o.start(t); o.stop(t+0.5);
+      if(navigator.vibrate) navigator.vibrate([200,100,200,100,300]);
+    }
+  }catch(e){}
+}
+
+async function cargarContactos(){
+  let r=await fetch(SUPA_URL+'/rest/v1/perfiles?select=apodo,foto_perfil,bio&order=created_at.desc',{headers:H});
+  let arr=await r.json();
+  document.getElementById('listaContactos').innerHTML=arr.map(p=>`<div class="contacto" onclick="abrirOpciones('${p.apodo}')"><img src="${p.foto_perfil||'https://via.placeholder.com/80'}"><div><b>${p.apodo}</b> <span class="punto"></span><br><small style="color:#aaa">${p.bio||'en línea'}</small></div></div>`).join('')||'Todavía no hay perfiles. ¡Sé el primero!';
+}
+function abrirOpciones(apodo){APODO_SELECCIONADO=apodo; document.getElementById('modalNombre').textContent=apodo; document.getElementById('modal').style.display='flex';}
+function cerrarModal(){document.getElementById('modal').style.display='none';}
+function verPerfil(){location.href='/perfil.html?apodo='+encodeURIComponent(APODO_SELECCIONADO);}
+function mensajePrivado(){
+  DESTINO=APODO_SELECCIONADO;
+  document.getElementById('btnPrivado').style.display='block';
+  document.getElementById('texto').placeholder='Mensaje privado para '+APODO_SELECCIONADO+'...';
+  cerrarModal(); cargarChat(); alert('Ahora estás en privado con '+APODO_SELECCIONADO+'. Solo lo ven ustedes dos.');
+}
+function volverComunidad(){DESTINO='COMUNIDAD'; document.getElementById('btnPrivado').style.display='none'; document.getElementById('texto').placeholder='Escribí tu mensaje...'; cargarChat();}
+
+async function cargarChat(){
+  let url;
+  if(DESTINO==='COMUNIDAD') url=SUPA_URL+'/rest/v1/mensajes_buzzax?destino=eq.COMUNIDAD&order=created_at.desc&limit=50';
+  else url=SUPA_URL+`/rest/v1/mensajes_buzzax?or=(and(destino.eq.${encodeURIComponent(DESTINO)},apodo.eq.${encodeURIComponent(MI_APODO)}),and(destino.eq.${encodeURIComponent(MI_APODO)},apodo.eq.${encodeURIComponent(DESTINO)}))&order=created_at.desc&limit=50`;
+  let r=await fetch(url,{headers:H}); let msgs=await r.json(); msgs.reverse();
+  let box=document.getElementById('chatBox');
+  let hayNuevo=msgs.length && msgs[msgs.length-1].id>ultimoId && msgs[msgs.length-1].apodo!==MI_APODO;
+  if(hayNuevo && ultimoId!==0) sonidoMSN('recibir');
+  if(msgs.length) ultimoId=msgs[msgs.length-1].id;
+  box.innerHTML=msgs.map(m=>{
+    if(m.tipo==='ZUMBIDO') return `<div class="msg zumbido">📳 ${m.apodo} envió un ZUMBIDO</div>`;
+    let clase=m.destino!=='COMUNIDAD'?'msg privado':'msg';
+    return `<div class="${clase}"><b onclick="abrirOpciones('${m.apodo}')">${m.apodo}</b> <small>${new Date(m.created_at).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</small><br>${m.texto}</div>`;
+  }).join('')||'<p style="color:#aaa">Todavía nadie escribió. ¡Sé el primero!</p>';
+  box.scrollTop=box.scrollHeight;
+}
+function estoyEscribiendo(){document.getElementById('escribiendo').textContent=MI_APODO+' está escribiendo...'; setTimeout(()=>{document.getElementById('escribiendo').textContent='';},2000);}
+async function enviar(){
+  let t=document.getElementById('texto').value.trim(); if(!t) return;
+  await fetch(SUPA_URL+'/rest/v1/mensajes_buzzax',{method:'POST',headers:H,body:JSON.stringify({apodo:MI_APODO,texto:t,destino:DESTINO,tipo:'MENSAJE'})});
+  sonidoMSN('enviar');
+  document.getElementById('texto').value=''; cargarChat();
+}
+async function mandarZumbido(){
+  await fetch(SUPA_URL+'/rest/v1/mensajes_buzzax',{method:'POST',headers:H,body:JSON.stringify({apodo:MI_APODO,texto:'ZUMBIDO',destino:DESTINO,tipo:'ZUMBIDO'})});
+  sonidoMSN('zumbido');
+  document.body.style.transform='translateX(5px)'; setTimeout(()=>{document.body.style.transform='translateX(-5px)'; setTimeout(()=>{document.body.style.transform='';},100);},100);
+  cargarChat();
+}
+cargarContactos(); cargarChat();
+setInterval(cargarChat,2500);
+setInterval(cargarContactos,10000);
+</script></body></html>
