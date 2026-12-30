@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA - Lo que viene, es ahora</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#000;color:#fff;font-family:Arial,sans-serif}
+  header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:linear-gradient(to bottom,rgba(0,0,0,.9),transparent)}
+  header h1{font-size:28px;letter-spacing:3px}
+  header h1 span{color:#ffcc00}
+  header a{color:#fff;text-decoration:none;border:1px solid #fff;padding:8px 15px;border-radius:5px;font-size:14px}
+  .hero{height:70vh;display:flex;align-items:flex-end;padding:40px 30px;background:linear-gradient(to top,#000,transparent),#111;background-size:cover;background-position:center}
+  .hero h2{font-size:42px;margin-bottom:10px}
+  .hero p{color:#ccc;max-width:600px;margin-bottom:15px}
+  .btn{background:#ffcc00;color:#000;font-weight:bold;padding:12px 25px;border:none;border-radius:5px;font-size:16px;cursor:pointer}
+  .btn2{background:#333;color:#fff;padding:12px 25px;border:none;border-radius:5px;font-size:16px;cursor:pointer;margin-left:10px}
+  .seccion{padding:20px 30px}
+  .seccion h3{font-size:20px;margin-bottom:12px}
+  .fila{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px}
+  .tarjeta{min-width:180px;width:180px;cursor:pointer;background:#111;border-radius:8px;overflow:hidden;border:1px solid #222}
+  .tarjeta img{width:100%;height:260px;object-fit:cover;background:#222;display:block}
+  .tarjeta .info{padding:10px}
+  .tarjeta .info b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tarjeta .info span{font-size:12px;color:#aaa}
+  .modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.9);z-index:20;justify-content:center;align-items:center;padding:20px}
+  .modal-cont{width:100%;max-width:900px;background:#111;border-radius:10px;overflow:hidden}
+  .modal-cont video{width:100%;max-height:60vh;background:#000}
+  .modal-cont .txt{padding:20px}
+  .cerrar{float:right;background:#333;color:#fff;border:none;padding:8px 12px;border-radius:5px;cursor:pointer}
+  .cargando{text-align:center;padding:50px;color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>NEX<span>ORA</span></h1>
+  <a href="index.html">Volver a ARCHIVIAX</a>
+</header>
+
+<div id="hero" class="hero">
+  <div>
+    <p style="color:#ffcc00;font-weight:bold;">LO QUE VIENE, ES AHORA</p>
+    <h2 id="heroTitulo">Cargando NEXORA...</h2>
+    <p id="heroDesc">Las peliculas y videos que sube la gente, sin registro, con apodo.</p>
+    <button class="btn" onclick="verHero()">VER AHORA</button>
+    <button class="btn2" onclick="document.getElementById('recientes').scrollIntoView()">VER TODO</button>
+  </div>
+</div>
+
+<div class="seccion" id="recientes">
+  <h3>Recien agregadas</h3>
+  <div class="fila" id="filaRecientes"><p class="cargando">Cargando...</p></div>
+</div>
+
+<div class="seccion">
+  <h3>Tendencias</h3>
+  <div class="fila" id="filaTendencias"><p class="cargando">Cargando...</p></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-cont">
+    <div class="txt">
+      <button class="cerrar" onclick="cerrarModal()">X</button>
+      <h2 id="modalTitulo"></h2>
+      <p id="modalApodo" style="color:#aaa;font-size:13px;margin:5px 0;"></p>
+    </div>
+    <video id="modalVideo" controls playsinline></video>
+    <div class="txt"><p id="modalDesc" style="color:#ccc;"></p></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://yxfzvogiladjupikgqyt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ZT0HfQeZzvRsBhvZyu4rkA_1La570Ca";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let peliculasActuales = [];
+let heroActual = null;
+
+function posterPorDefecto(titulo){
+  return "https://via.placeholder.com/360x520/111111/ffcc00?text=" + encodeURIComponent(titulo || "NEXORA");
+}
+
+async function cargar(){
+  const { data, error } = await supabaseClient.from("peliculas").select("*").order("created_at", { ascending: false }).limit(50);
+  if(error){ document.getElementById("filaRecientes").innerHTML = "<p>Error al cargar. Revisa la URL y la KEY de Supabase.</p>"; return; }
+  peliculasActuales = data || [];
+  if(peliculasActuales.length === 0){
+    document.getElementById("heroTitulo").innerText = "Todavia no hay peliculas";
+    document.getElementById("filaRecientes").innerHTML = "<p>Subi la primera pelicula y aparece aca.</p>";
+    document.getElementById("filaTendencias").innerHTML = "<p>Sin contenido todavia.</p>";
+    return;
+  }
+  heroActual = peliculasActuales[0];
+  document.getElementById("heroTitulo").innerText = heroActual.titulo || "Sin titulo";
+  document.getElementById("heroDesc").innerText = heroActual.descripcion || "Subida por " + (heroActual.apodo || "Anonimo");
+  const heroFoto = heroActual.portada || heroActual.foto || heroActual.imagen || "";
+  if(heroFoto){ document.getElementById("hero").style.backgroundImage = "linear-gradient(to top,#000,transparent), url('" + heroFoto + "')"; }
+  mostrarFila("filaRecientes", peliculasActuales);
+  const tendencias = [...peliculasActuales].sort((a,b)=> (b.vistas||0)-(a.vistas||0));
+  mostrarFila("filaTendencias", tendencias);
+}
+
+function mostrarFila(id, lista){
+  const cont = document.getElementById(id);
+  cont.innerHTML = "";
+  lista.forEach(p=>{
+    const foto = p.portada || p.foto || p.imagen || posterPorDefecto(p.titulo);
+    const div = document.createElement("div");
+    div.className = "tarjeta";
+    div.innerHTML = '<img src="' + foto + '" onerror="this.src=\'' + posterPorDefecto(p.titulo) + '\'"><div class="info"><b>' + (p.titulo || "Sin titulo") + '</b><span>Por ' + (p.apodo || "Anonimo") + '</span></div>';
+    div.onclick = ()=> abrirModal(p);
+    cont.appendChild(div);
+  });
+}
+
+function abrirModal(p){
+  document.getElementById("modalTitulo").innerText = p.titulo || "Sin titulo";
+  document.getElementById("modalApodo").innerText = "Por " + (p.apodo || "Anonimo");
+  document.getElementById("modalDesc").innerText = p.descripcion || "";
+  const video = document.getElementById("modalVideo");
+  video.src = p.video_url || p.url || p.video || "";
+  document.getElementById("modal").style.display = "flex";
+  video.play();
+}
+function cerrarModal(){
+  const video = document.getElementById("modalVideo");
+  video.pause(); video.src = "";
+  document.getElementById("modal").style.display = "none";
+}
+function verHero(){ if(heroActual) abrirModal(heroActual); }
+cargar();
+</script>
+</body>
+</html>
