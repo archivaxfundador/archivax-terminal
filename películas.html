@@ -10,6 +10,7 @@ h1{text-align:center;margin:10px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:#111;border-radius:12px;overflow:hidden;cursor:pointer}
 .card video{width:100%;height:180px;object-fit:cover;background:#000}
+.card img.portada{width:100%;height:180px;object-fit:cover;background:#000;display:block}
 .card div{padding:10px}
 .card b{font-size:16px}
 .card p{font-size:13px;color:#aaa;margin:5px 0}
@@ -26,122 +27,142 @@ a{color:#00ff41;text-decoration:none;font-weight:900}
 .hero p{color:#ddd;font-size:14px;margin:6px 0}
 .search-box{background:#111;border:1px solid #333;border-radius:14px;padding:12px;margin:14px 0}
 .search-box input{background:#000;border:1px solid #444;font-size:17px;padding:13px}
+.portada-box{background:#222;padding:12px;border-radius:10px;margin:8px 0}
+.portada-box p{color:#fff;font-size:14px;margin:0 0 8px 0}
+.portada-box .mini{color:#aaa;font-size:12px;margin:0 0 8px 0}
 </style>
 </head>
 <body>
 <a href="/index.html">⬅️ ARCHIVIAX</a>
 <h1>🎬 CINE ARCHIVIAX</h1>
-
 <div class="hero">
 <b>🔥 EL CINE QUE NADIE TE PUEDE BAJAR 🔥</b>
 <p>¿Te bajaron la película? ¿Te la borraron de todos lados?<br><b>Subila acá. Acá no se baja, acá se ve.</b><br>Películas completas, subidas por la comunidad, para ver cuando quieras.</p>
 </div>
-
 <div class="search-box">
 <h3 style="margin:0 0 5px 0">🔍 ¿Qué peli querés ver hoy?</h3>
 <input id="buscador" placeholder="Escribí el título... ej: Avatar, El Conjuro..." oninput="buscar()">
 <p id="resultadoBusqueda" style="font-size:13px;color:#00ff41;margin:5px 0"></p>
 <button onclick="limpiarBusqueda()" style="background:#333;margin-top:0">Ver todas las pelis</button>
 </div>
-
 <h3>➕ Subir película</h3>
 <input id="titulo" placeholder="Título de la película">
 <textarea id="descripcion" placeholder="¿De qué trata?"></textarea>
 <input id="apodo" placeholder="Tu apodo">
+<div class="portada-box">
+<p>Foto de portada - La que se ve en NEXORA</p>
+<p class="mini">Podes pegar un link O subir una foto. Si pones las 2, gana la foto que subis.</p>
+<p>Opcion 1 - Pegar link de la foto:</p>
+<input type="text" id="portadaLink" placeholder="https://ejemplo.com/foto.jpg">
+<p>Opcion 2 - Subir foto desde el celu:</p>
+<input type="file" id="portadaInput" accept="image/*">
+<img id="portadaPreview" style="display:none; width:100%; max-height:250px; object-fit:cover; border-radius:8px; margin-top:10px;">
+</div>
 <input type="file" id="file" accept="video/*">
 <label style="font-size:13px"><input type="checkbox" id="acepto" style="width:auto"> Acepto los Términos de ARCHIVIAX</label>
 <button onclick="subirYPublicar()">🚀 SUBIR Y PUBLICAR PELÍCULA</button>
 <div id="bar"><div id="fill"></div></div>
 <p id="estado" style="font-size:13px;color:#00ff41"></p>
-
 <hr style="border-color:#222;margin:20px 0">
 <div id="lista" class="grid">Cargando películas...</div>
-
 <div id="player">
 <button id="cerrar" onclick="cerrar()">X</button>
 <video id="videoPlayer" controls autoplay playsinline></video>
 </div>
-
 <script>
 const WORKER='https://archiviax-subir-peli.lcia9314-69b.workers.dev';
 const SUPA_URL = "https://yxfzvogiladjupikgqyt.supabase.co";
 const SUPA_KEY = "sb_publishable_ZT0HfQeZzvRsBhvZyu4rkA_1La570Ca";
 const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'};
 let TODAS = [];
-
+document.getElementById("portadaInput").onchange = function(){
+let f=this.files[0];
+if(!f) return;
+let img=document.getElementById("portadaPreview");
+img.src=URL.createObjectURL(f);
+img.style.display="block";
+};
 async function cargar(){
-  let r = await fetch(SUPA_URL + "/rest/v1/peliculas?select=*&order=created_at.desc", {headers:H});
-  TODAS = await r.json();
-  mostrar(TODAS);
+let r = await fetch(SUPA_URL + "/rest/v1/peliculas?select=*&order=created_at.desc", {headers:H});
+TODAS = await r.json();
+mostrar(TODAS);
 }
-
 function mostrar(pelis){
-  let html = "";
-  if(!pelis.length) html = "Todavía no hay películas con ese nombre. ¡Subila vos y sé el primero!";
-  pelis.forEach(p => {
-    html += `<div class="card" onclick="ver('${p.url}')">
-      <video src="${p.url}" preload="metadata" muted></video>
-      <div><b>${p.titulo || 'Sin título'}</b><p>${p.descripcion || ''}</p><p>👤 ${p.apodo || 'Anónimo'} • 👁️ ${p.vistas || 0}</p></div>
-    </div>`;
-  });
-  document.getElementById("lista").innerHTML = html;
+let html = "";
+if(!pelis.length) html = "Todavía no hay películas con ese nombre. ¡Subila vos y sé el primero!";
+pelis.forEach(p => {
+let cover = p.portada ? `<img class="portada" src="${p.portada}">` : `<video src="${p.url}" preload="metadata" muted></video>`;
+html += `<div class="card" onclick="ver('${p.url}')"> ${cover} <div><b>${p.titulo || 'Sin título'}</b><p>${p.descripcion || ''}</p><p>👤 ${p.apodo || 'Anónimo'} • 👁️ ${p.vistas || 0}</p></div> </div>`;
+});
+document.getElementById("lista").innerHTML = html;
 }
-
 function buscar(){
-  let q = document.getElementById("buscador").value.toLowerCase().trim();
-  if(!q){ mostrar(TODAS); document.getElementById("resultadoBusqueda").textContent=""; return; }
-  let filtradas = TODAS.filter(p => ((p.titulo||"")+" "+(p.apodo||"")+" "+(p.descripcion||"")).toLowerCase().includes(q));
-  mostrar(filtradas);
-  document.getElementById("resultadoBusqueda").textContent = filtradas.length ? `✅ Encontramos ${filtradas.length} peli(s) - Tocá la que quieras y mirala al toque` : `❌ No está todavía. ¡Subila vos!`;
+let q = document.getElementById("buscador").value.toLowerCase().trim();
+if(!q){ mostrar(TODAS); document.getElementById("resultadoBusqueda").textContent=""; return; }
+let filtradas = TODAS.filter(p => ((p.titulo||"")+" "+(p.apodo||"")+" "+(p.descripcion||"")).toLowerCase().includes(q));
+mostrar(filtradas);
+document.getElementById("resultadoBusqueda").textContent = filtradas.length ? `✅ Encontramos ${filtradas.length} peli(s) - Tocá la que quieras y mirala al toque` : `❌ No está todavía. ¡Subila vos!`;
 }
-
 function limpiarBusqueda(){
-  document.getElementById("buscador").value="";
-  document.getElementById("resultadoBusqueda").textContent="";
-  mostrar(TODAS);
+document.getElementById("buscador").value="";
+document.getElementById("resultadoBusqueda").textContent="";
+mostrar(TODAS);
 }
-
 function ver(url){
-  document.getElementById("player").style.display = "block";
-  let v = document.getElementById("videoPlayer");
-  v.src = url; v.play();
+document.getElementById("player").style.display = "block";
+let v = document.getElementById("videoPlayer");
+v.src = url;
+v.play();
 }
 function cerrar(){
-  let v = document.getElementById("videoPlayer");
-  v.pause(); v.src = "";
-  document.getElementById("player").style.display = "none";
+let v = document.getElementById("videoPlayer");
+v.pause();
+v.src = "";
+document.getElementById("player").style.display = "none";
 }
-
 async function subirYPublicar(){
-  let titulo = document.getElementById("titulo").value.trim();
-  let descripcion = document.getElementById("descripcion").value;
-  let apodo = document.getElementById("apodo").value || "Anónimo";
-  let f = document.getElementById("file").files[0];
-  if(!document.getElementById("acepto").checked){ alert("Tenés que tildar Acepto los Términos"); return; }
-  if(!titulo){ alert("Falta el título"); return; }
-  if(!f){ alert("Elegí el archivo de la peli"); return; }
-  let key = f.name.replace(/\s+/g,'-').toLowerCase();
-  const estado = document.getElementById("estado");
-  document.getElementById("bar").style.display = "block";
-  estado.textContent = "Iniciando...";
-  let r = await fetch(WORKER + '/start', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({key})});
-  let {uploadId} = await r.json();
-  const TAM = 10*1024*1024; let parts = []; let subidas = 0;
-  const total = Math.ceil(f.size / TAM);
-  for(let i=0;i<total;i++){
-    const chunk = f.slice(i*TAM, (i+1)*TAM);
-    let rr = await fetch(`${WORKER}/part?uploadId=${uploadId}&key=${encodeURIComponent(key)}&partNumber=${i+1}`, {method:'POST', body: chunk});
-    let j = await rr.json(); parts.push({partNumber:i+1, etag:j.etag});
-    subidas++; document.getElementById("fill").style.width = Math.round(subidas/total*100) + '%';
-    estado.textContent = `Subiendo ${subidas} de ${total} partes... No cierres la página.`;
-  }
-  estado.textContent = "Terminando...";
-  let fin = await fetch(WORKER + '/complete', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({uploadId, key, parts})});
-  let data = await fin.json();
-  let url = data.url;
-  await fetch(SUPA_URL + "/rest/v1/peliculas", { method: "POST", headers: H, body: JSON.stringify({ titulo, descripcion, apodo, url, archivo: url }) });
-  alert("¡Película publicada!");
-  location.reload();
+let titulo = document.getElementById("titulo").value.trim();
+let descripcion = document.getElementById("descripcion").value;
+let apodo = document.getElementById("apodo").value || "Anónimo";
+let f = document.getElementById("file").files[0];
+if(!document.getElementById("acepto").checked){ alert("Tenés que tildar Acepto los Términos"); return; }
+if(!titulo){ alert("Falta el título"); return; }
+if(!f){ alert("Elegí el archivo de la peli"); return; }
+let portadaFinal = document.getElementById("portadaLink").value.trim();
+let filePortada = document.getElementById("portadaInput").files[0];
+if(filePortada){
+try{
+let nombre = Date.now() + "_" + filePortada.name.replaceAll(" ","_");
+let up = await fetch(SUPA_URL + '/storage/v1/object/portadas/' + encodeURIComponent(nombre), {method:'POST', headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':filePortada.type}, body:filePortada});
+if(up.ok){ portadaFinal = SUPA_URL + '/storage/v1/object/public/portadas/' + encodeURIComponent(nombre); }
+}catch(e){}
+}
+let key = f.name.replace(/\s+/g,'-').toLowerCase();
+const estado = document.getElementById("estado");
+document.getElementById("bar").style.display = "block";
+estado.textContent = "Iniciando...";
+let r = await fetch(WORKER + '/start', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({key})});
+let {uploadId} = await r.json();
+const TAM = 10*1024*1024;
+let parts = [];
+let subidas = 0;
+const total = Math.ceil(f.size / TAM);
+for(let i=0;i<total;i++){
+const chunk = f.slice(i*TAM, (i+1)*TAM);
+let rr = await fetch(`${WORKER}/part?uploadId=${uploadId}&key=${encodeURIComponent(key)}&partNumber=${i+1}`, {method:'POST', body: chunk});
+let j = await rr.json();
+parts.push({partNumber:i+1, etag:j.etag});
+subidas++;
+document.getElementById("fill").style.width = Math.round(subidas/total*100) + '%';
+estado.textContent = `Subiendo ${subidas} de ${total} partes... No cierres la página.`;
+}
+estado.textContent = "Terminando...";
+let fin = await fetch(WORKER + '/complete', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({uploadId, key, parts})});
+let data = await fin.json();
+let url = data.url;
+await fetch(SUPA_URL + "/rest/v1/peliculas", { method: "POST", headers: H, body: JSON.stringify({ titulo, descripcion, apodo, url, archivo: url, portada: portadaFinal }) });
+alert("¡Película publicada!");
+location.reload();
 }
 cargar();
 </script>
